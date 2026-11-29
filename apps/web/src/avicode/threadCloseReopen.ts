@@ -45,25 +45,34 @@ export function closeThreadSteps(
 }
 
 /**
- * What `view.reopenClosed` or `thread.reopenLastArchived` reopens: a closed tab or view while one
- * is left, then the last settled thread or the last archived one. `ReopenClosedViewShortcut`
- * resolves without `thread.reopenLastArchived` rules to agree with this.
+ * What a reopen key reopens: a closed view, unless a thread settled after it, then the last
+ * settled or archived thread. Picking a thread prevents the event, so `ReopenClosedViewShortcut`
+ * skips it; that listener resolves without `thread.reopenLastArchived` rules to agree with this.
  */
 export function resolveReopenTarget(
   event: ShortcutEventLike,
   keybindings: ResolvedKeybindingsConfig,
   context: Partial<ShortcutMatchContext>,
-  closedViewCount: number,
+  /** Epoch ms of the newest closed view (0 when it predates timestamps), null when none. */
+  closedViewAt: number | null,
+  /** Epoch ms the last settled thread settled, read only when the key is a reopen key. */
+  readSettledAt: () => number | null,
 ): "closed-view" | "settled-thread" | "archived-thread" | null {
   const command = resolveShortcutCommand(event, keybindings, { context });
   if (command !== "view.reopenClosed" && command !== "thread.reopenLastArchived") return null;
+  const thread = command === "thread.reopenLastArchived" ? "archived-thread" : "settled-thread";
+  if (closedViewAt === null) return thread;
   const closedView = resolveShortcutCommand(
     event,
     withoutCommand(keybindings, "thread.reopenLastArchived"),
     { context },
   );
-  if (closedViewCount > 0 && closedView === "view.reopenClosed") return "closed-view";
-  return command === "thread.reopenLastArchived" ? "archived-thread" : "settled-thread";
+  if (closedView !== "view.reopenClosed") return thread;
+  if (thread === "settled-thread") {
+    const settledAt = readSettledAt();
+    if (settledAt !== null && settledAt > closedViewAt) return thread;
+  }
+  return "closed-view";
 }
 
 type SettledThreadCandidate = Pick<
@@ -88,7 +97,7 @@ export function pickLastSettledThread(
     const archiveKey = `${scopedThreadKey(ref)}@${at}`;
     if (reopened.has(archiveKey)) continue;
     if (best === null || at > best.at || (at === best.at && thread.id > best.id)) {
-      best = { at, id: thread.id, result: { ref, archiveKey } };
+      best = { at, id: thread.id, result: { ref, archiveKey, at } };
     }
   }
   return best?.result ?? null;
@@ -105,6 +114,8 @@ export interface LastArchivedThread {
   readonly ref: ScopedThreadRef;
   /** Identifies this archiving, so a thread archived again later is a new candidate. */
   readonly archiveKey: string;
+  /** Epoch ms of the archiving or settling. */
+  readonly at: number;
 }
 
 /**
@@ -124,7 +135,7 @@ export function pickLastArchivedThread(
       const archiveKey = `${scopedThreadKey(ref)}@${at}`;
       if (reopened.has(archiveKey)) continue;
       if (best === null || at > best.at || (at === best.at && thread.id > best.id)) {
-        best = { at, id: thread.id, result: { ref, archiveKey } };
+        best = { at, id: thread.id, result: { ref, archiveKey, at } };
       }
     }
   }

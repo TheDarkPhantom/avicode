@@ -33,6 +33,7 @@ const ctrlW: ShortcutEventLike = {
 const ctrlShiftT: ShortcutEventLike = { ...ctrlW, key: "T", shiftKey: true };
 const options = (context: Record<string, boolean>) => ({ platform: "Win32", context });
 const defaults = compileResolvedKeybindingsConfig(DEFAULT_KEYBINDINGS);
+const noSettle = () => null;
 const withoutRule = (rules: ReadonlyArray<KeybindingRule>, command: KeybindingCommand) =>
   rules.filter((rule) => rule.command !== command);
 
@@ -142,13 +143,22 @@ describe("closeThreadSteps", () => {
 
 describe("resolveReopenTarget", () => {
   it("reopens closed views first, then settled threads, by default", () => {
-    expect(resolveReopenTarget(ctrlShiftT, defaults, {}, 2)).toBe("closed-view");
-    expect(resolveReopenTarget(ctrlShiftT, defaults, {}, 0)).toBe("settled-thread");
+    expect(resolveReopenTarget(ctrlShiftT, defaults, {}, 2_000, noSettle)).toBe("closed-view");
+    expect(resolveReopenTarget(ctrlShiftT, defaults, {}, null, noSettle)).toBe("settled-thread");
+  });
+
+  it("un-settles a thread settled after the newest closed view first", () => {
+    expect(resolveReopenTarget(ctrlShiftT, defaults, {}, 2_000, () => 3_000)).toBe(
+      "settled-thread",
+    );
+    expect(resolveReopenTarget(ctrlShiftT, defaults, {}, 2_000, () => 1_000)).toBe("closed-view");
+    // Closed views saved before they carried a time count as older than any settle.
+    expect(resolveReopenTarget(ctrlShiftT, defaults, {}, 0, () => 1_000)).toBe("settled-thread");
   });
 
   it("reopens closed views first, then archived threads, with the old Avi Code's keybindings", () => {
-    expect(resolveReopenTarget(ctrlShiftT, legacy, {}, 2)).toBe("closed-view");
-    expect(resolveReopenTarget(ctrlShiftT, legacy, {}, 0)).toBe("archived-thread");
+    expect(resolveReopenTarget(ctrlShiftT, legacy, {}, 2_000, () => 3_000)).toBe("closed-view");
+    expect(resolveReopenTarget(ctrlShiftT, legacy, {}, null, noSettle)).toBe("archived-thread");
   });
 
   it("agrees with the closed-view listener, which resolves without reopen-archived rules", () => {
@@ -165,18 +175,18 @@ describe("resolveReopenTarget", () => {
       ...DEFAULT_KEYBINDINGS,
       { key: "mod+alt+t", command: "thread.reopenLastArchived" },
     ]);
-    expect(resolveReopenTarget({ ...ctrlW, key: "t", altKey: true }, kb, {}, 2)).toBe(
+    expect(resolveReopenTarget({ ...ctrlW, key: "t", altKey: true }, kb, {}, 2_000, noSettle)).toBe(
       "archived-thread",
     );
   });
 
   it("leaves other keys and a rebound mod+shift+t alone", () => {
-    expect(resolveReopenTarget(ctrlW, defaults, {}, 0)).toBeNull();
+    expect(resolveReopenTarget(ctrlW, defaults, {}, null, noSettle)).toBeNull();
     const rebound = compileResolvedKeybindingsConfig([
       ...DEFAULT_KEYBINDINGS,
       { key: "mod+shift+t", command: "terminal.toggle" },
     ]);
-    expect(resolveReopenTarget(ctrlShiftT, rebound, {}, 0)).toBeNull();
+    expect(resolveReopenTarget(ctrlShiftT, rebound, {}, null, noSettle)).toBeNull();
   });
 });
 
