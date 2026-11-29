@@ -42,8 +42,8 @@ Upstream: t3code 0.1.13
 
 ### Avi Code
 
-- Ctrl+Z after Ctrl+W un-settles the thread and takes you back to it
-- Ctrl+Shift+T un-settles a just-settled thread before reopening older closed tabs
+- Ctrl+Z after Ctrl+W un-settles the thread and takes you back to it (#350)
+- Ctrl+Shift+T un-settles a just-settled thread before reopening older closed tabs (#350)
 
 ## 0.1.13-avicode.5 (2026-11-29)
 
