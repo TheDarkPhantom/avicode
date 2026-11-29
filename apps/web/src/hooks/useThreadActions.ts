@@ -865,6 +865,7 @@ export function useThreadActions() {
     // treats either as a promotion that un-settles; settling supersedes them.
     ThreadUndo.invalidate("pin", scopedThreadKey(target));
     ThreadUndo.invalidate("snooze", scopedThreadKey(target));
+    const wasOnThread = isRouteThread(target);
     const action = ThreadUndo.begin("settle", scopedThreadKey(target));
     const result = await settleThreadMutation({
       environmentId: target.environmentId,
@@ -880,7 +881,8 @@ export function useThreadActions() {
     showThreadUndoNotice({
       action: "Settled",
       claim: action,
-      undo: () => runUndoPlan(target, undoPlan),
+      // Avi Code addition: like an archive's, undoing a settle that left the thread reopens it.
+      undo: () => undoSettleAndReturn(target, undoPlan, wasOnThread),
       failureTitle: m(msg("Failed to undo settle")),
     });
     return result;
@@ -996,6 +998,26 @@ export function useThreadActions() {
       failureTitle: m(msg("Failed to wake thread")),
     });
     return result;
+  };
+
+  // Avi Code addition: see settleThread.
+  const isRouteThread = (target: ScopedThreadRef) => {
+    const routeThreadRef = getCurrentRouteThreadRef();
+    return (
+      routeThreadRef?.threadId === target.threadId &&
+      routeThreadRef.environmentId === target.environmentId
+    );
+  };
+  const undoSettleAndReturn = async (
+    target: ScopedThreadRef,
+    plan: ThreadUndo.ThreadUndoPlan,
+    wasOnThread: boolean,
+  ) => {
+    const result = await runUndoPlan(target, plan);
+    if (result._tag !== "Success" || !wasOnThread || isRouteThread(target)) return result;
+    return settlePromise(() =>
+      router.navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(target) }),
+    );
   };
 
   const runUndoPlan = (target: ScopedThreadRef, plan: ThreadUndo.ThreadUndoPlan) => {

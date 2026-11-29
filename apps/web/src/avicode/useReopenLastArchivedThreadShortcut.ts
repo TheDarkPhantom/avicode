@@ -12,6 +12,7 @@ import { readProjects, readThreadShells } from "../state/entities";
 import { orchestrationEnvironment } from "../state/orchestration";
 import { environmentShell } from "../state/shell";
 import { useAtomQueryRunner } from "../state/use-atom-query-runner";
+import { newestClosedViewAt } from "./closedViewTimes";
 import {
   type ArchivedThreads,
   pickLastArchivedThread,
@@ -22,8 +23,8 @@ import { useUnarchiveAndOpenThread } from "./useUnarchiveAndOpenThread";
 import { useUnsettleAndOpenThread } from "./useUnsettleAndOpenThread";
 
 /**
- * Once no closed tab or view is left (see `resolveReopenTarget`), `view.reopenClosed`
- * un-settles and opens the most recently settled thread, and `thread.reopenLastArchived`
+ * Once no closed tab or view is left, or the last settle is newer (see `resolveReopenTarget`),
+ * `view.reopenClosed` un-settles and opens the most recently settled thread, and `thread.reopenLastArchived`
  * unarchives and opens the most recently archived one. Each press reads them fresh, so repeated
  * presses walk back through them.
  */
@@ -90,8 +91,13 @@ export function useReopenLastArchivedThreadShortcut(input: {
         editableFocus: isEditableFocused(event.target),
         modelPickerOpen: isModelPickerOpen(),
       };
-      const closedViewCount = useClosedViewStore.getState().entries.length;
-      const target = resolveReopenTarget(event, keybindings, context, closedViewCount);
+      const target = resolveReopenTarget(
+        event,
+        keybindings,
+        context,
+        newestClosedViewAt(useClosedViewStore.getState().entries),
+        () => pickLastSettledThread(readThreadShells(), reunsettled.current)?.at ?? null,
+      );
       if (target !== "archived-thread" && target !== "settled-thread") return;
       event.preventDefault();
       event.stopPropagation();
