@@ -9,9 +9,9 @@ t3code** sections are changes merged in from `pingdotgg/t3code`, credited to who
 there, because a sync merge lands dozens of commits at once and would otherwise erase the
 difference.
 
-Versions ride the upstream line with an `-avicode.N` suffix, so `0.1.12-avicode.1` is the first Avi
-Code 2 release built on t3code `0.1.12`. The `Upstream:` line under each version records the t3code
-release the fork was sitting on at the time.
+Versions ride the upstream line with an `-avicode.N` suffix. N counts every Avi Code 2 release and
+never restarts, so `0.1.13-avicode.5` is the fifth release, built on t3code `0.1.13`. The
+`Upstream:` line under each version records the t3code release the fork was sitting on at the time.
 
 <!--
 Format, parsed by apps/web/src/changelog/parseChangelog.ts and rendered at /changelog:
@@ -36,7 +36,7 @@ projector or an adapter is. Name the surface only when it narrows who is affecte
 Add every user-visible change to Unreleased as it lands. The release bump renames the heading.
 -->
 
-## 0.1.13-avicode.2 (2026-11-29)
+## 0.1.13-avicode.5 (2026-11-29)
 
 Upstream: t3code 0.1.13
 
