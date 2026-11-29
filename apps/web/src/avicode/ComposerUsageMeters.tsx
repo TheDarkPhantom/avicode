@@ -61,7 +61,7 @@ export function ComposerUsageMeters(props: ComposerUsageMetersProps) {
           runRevision={props.runRevision}
         />
       ) : null}
-      <ProviderQuotaMeter {...props.usage} />
+      <ProviderQuotaMeter {...props.usage} environmentId={props.environmentId} />
     </div>
   );
 }
@@ -300,7 +300,10 @@ function ThreadUsageBadge(props: {
   );
 }
 
-function ProviderQuotaMeter(usage: Omit<ThreadDetailsUsageInput, "contextWindow">) {
+function ProviderQuotaMeter({
+  environmentId,
+  ...usage
+}: Omit<ThreadDetailsUsageInput, "contextWindow"> & { readonly environmentId: EnvironmentId }) {
   const gt = useGT();
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
@@ -345,7 +348,7 @@ function ProviderQuotaMeter(usage: Omit<ThreadDetailsUsageInput, "contextWindow"
         />
       }
     >
-      <ThreadDetailsUsage {...usage} />
+      <ThreadDetailsUsage {...usage} environmentId={environmentId} />
     </HoverCard>
   );
 }
