@@ -1,6 +1,7 @@
 // @effect-diagnostics nodeBuiltinImport:off
 import * as NodeWorkerThreads from "node:worker_threads";
 
+import { KeybindingRule } from "@t3tools/contracts";
 import { AVICODE_IDENTITY } from "@t3tools/shared/avicodeIdentity";
 import { DATABASE_MIGRATIONS_STARTED_MESSAGE } from "@t3tools/shared/databaseMigrationLog";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -9,6 +10,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import { fromJsonStringPretty, fromLenientJson } from "@t3tools/shared/schemaJson";
 
 import { migrationManifest } from "../Migrations.ts";
 
@@ -71,6 +73,30 @@ try {
   snapshot.close();
 }
 `;
+
+const decodeKeybindingEntries = Schema.decodeUnknownEffect(
+  fromLenientJson(Schema.Array(Schema.Unknown)),
+);
+const encodeKeybindingEntries = Schema.encodeEffect(
+  fromJsonStringPretty(Schema.Array(Schema.Unknown)),
+);
+const isKeybindingRule = Schema.is(KeybindingRule);
+
+// The first Avi Code had commands this one lacks. One unknown entry makes the keybindings
+// service skip its default backfill, mod+w's settle rule with it, so those entries stay behind.
+const copyKeybindings = Effect.fn("LegacyAviCodeImport.copyKeybindings")(function* (
+  from: string,
+  to: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const entries = yield* fs.readFileString(from).pipe(Effect.flatMap(decodeKeybindingEntries));
+  const kept = yield* encodeKeybindingEntries(entries.filter(isKeybindingRule));
+  yield* fs.writeFileString(
+    to,
+    `${kept}
+`,
+  );
+});
 
 const importDatabase = Effect.fn("LegacyAviCodeImport.importDatabase")(function* (input: {
   readonly sourcePath: string;
@@ -143,7 +169,8 @@ export const importLegacyAviCode = Effect.fn("LegacyAviCodeImport.importLegacyAv
     const from = path.join(legacyDirectory, entry);
     const to = path.join(directory, entry);
     if (!(yield* fs.exists(from)) || (yield* fs.exists(to))) continue;
-    yield* fs.copy(from, to).pipe(Effect.ignore({ log: true }));
+    const copy = entry === "keybindings.json" ? copyKeybindings(from, to) : fs.copy(from, to);
+    yield* copy.pipe(Effect.ignore({ log: true }));
   }
   const importedAt = DateTime.formatIso(yield* DateTime.now);
   const marker = yield* encodeMarker({ importedAt, sourcePath, threads }).pipe(Effect.orDie);

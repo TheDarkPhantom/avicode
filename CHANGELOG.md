@@ -45,6 +45,7 @@ Upstream: t3code 0.1.12
 - Plan and Build modes are back for Claude and Codex, with Implement and Refine for plans (#346)
 - Ctrl+W settles the open thread instead of archiving it, and Ctrl+Shift+T un-settles it (#343)
 - Threads settled for 14 days archive themselves; change or turn off in Settings > Avi Code (#343)
+- Ctrl+W settles threads even when shortcuts copied from the first Avi Code include old commands (#347)
 - Avi Code 2 starts from upstream T3 Code 0.1.12 (#307)
 - Threads in the sidebar sit nearly flush left instead of indented under the project name (#340)
 - Keep repository and thread names out of the window title in Settings > Avi Code (#321)

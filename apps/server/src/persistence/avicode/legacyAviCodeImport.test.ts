@@ -48,6 +48,8 @@ const seedLegacyDatabase = (filename: string) =>
       VALUES ('thread', 'project', 'Old thread', '{"instanceId":"codex","model":"gpt-5.4"}', 'full-access', 'default', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z', 'parent')`;
   }).pipe(Effect.provide(NodeSqliteClient.layer({ filename })));
 
+const KEPT_KEYBINDING = { key: "mod+w", command: "terminal.close", when: "terminalFocus" };
+
 const makeHome = () => {
   const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "avicode-import-"));
   const legacy = NodePath.join(home, ".avicode", "userdata");
@@ -55,6 +57,10 @@ const makeHome = () => {
   NodeFS.writeFileSync(NodePath.join(legacy, "settings.json"), '{"providers":{}}');
   NodeFS.writeFileSync(NodePath.join(legacy, "secrets", "key"), "secret");
   NodeFS.writeFileSync(NodePath.join(legacy, "environment-id"), "old-environment");
+  NodeFS.writeFileSync(
+    NodePath.join(legacy, "keybindings.json"),
+    JSON.stringify([KEPT_KEYBINDING, { key: "mod+=", command: "app.zoomIn" }]),
+  );
   return {
     home,
     legacyDatabase: NodePath.join(legacy, "state.sqlite"),
@@ -91,6 +97,11 @@ it.effect("imports the first Avi Code's history once, leaving the original untou
       '{"providers":{}}',
     );
     assert.equal(NodeFS.readFileSync(NodePath.join(userdata, "secrets", "key"), "utf8"), "secret");
+    // Avi Code 2 has no app.zoomIn; keeping it would block the default keybinding backfill.
+    assert.deepEqual(
+      JSON.parse(NodeFS.readFileSync(NodePath.join(userdata, "keybindings.json"), "utf8")),
+      [KEPT_KEYBINDING],
+    );
     assert.isFalse(NodeFS.existsSync(NodePath.join(userdata, "environment-id")));
     const marker = JSON.parse(
       NodeFS.readFileSync(NodePath.join(userdata, LEGACY_IMPORT_MARKER_FILE), "utf8"),
