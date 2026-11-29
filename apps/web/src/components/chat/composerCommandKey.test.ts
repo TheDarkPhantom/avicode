@@ -19,6 +19,9 @@ function setup(prompt: string, composerRichTextEnabled: boolean) {
     }),
     sendShortcut: "enter",
     composerRichTextEnabled,
+    // Avi Code addition: plan mode inputs.
+    planModeUiEnabled: false,
+    toggleInteractionMode: vi.fn(),
     routeKind: "draft",
     phase: "ready",
     canSteer: true,
