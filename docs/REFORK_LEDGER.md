@@ -89,6 +89,7 @@ Free means a fork-owned file with little coupling; cheap means one call site in 
 | --------------------------------------------------------------- | ----- | --------------------------------------------------------------------------------- |
 | Quick-send chips                                                | cheap | One mount point in upstream `ChatComposer`                                        |
 | Start new chats in plan mode                                    | cheap | Upstream only defaults access mode                                                |
+| Claude plan mode refuses file edits. Done                       | cheap | Upstream asks before each Plan-mode write, so approving one implements the plan   |
 | Mouse back/forward buttons, Alt+Left/Right                      | cheap | Upstream has the navigation commands already                                      |
 | Preview bookmarks bar                                           | cheap |                                                                                   |
 | Open project folder in file manager (sidebar menu)              | cheap | Upstream has the reveal helper                                                    |

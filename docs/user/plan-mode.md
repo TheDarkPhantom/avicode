@@ -14,6 +14,9 @@ mode, turn on **Start new chats in plan mode** in **Settings > Avi Code**.
 
 Codex and Claude support plan mode. Providers without it hide the toggle and run in build mode.
 
+In plan mode Claude cannot edit files. It can still run commands to investigate, and asks you
+first for any command that might change something.
+
 ## Act on a plan
 
 When the agent finishes a plan, the composer shows **Plan ready**:

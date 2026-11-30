@@ -5990,15 +5990,12 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     });
 
     it.effect.each([
+      // Avi Code addition: Plan refuses Edit outright, so this row asks about a command.
       {
         runtimeMode: "auto",
-        toolName: "Edit",
-        toolInput: {
-          file_path: "/workspace/target.txt",
-          old_string: "before",
-          new_string: "after",
-        },
-        kind: "file-change",
+        toolName: "Bash",
+        toolInput: { command: "echo after > target.txt" },
+        kind: "command",
         decision: "accept",
         behavior: "allow",
       },
@@ -6026,6 +6023,41 @@ describe("ClaudeAdapterV2 background wake turns", () => {
           assert.equal(result?.behavior, behavior);
           if (result?.behavior === "allow") {
             assert.deepEqual(result.updatedInput, toolInput);
+            assert.equal(result.toolUseID, "tool-plan-write");
+          }
+        }).pipe(
+          Effect.scoped,
+          Effect.provide(
+            Layer.mergeAll(
+              IdAllocator.layer,
+              McpProviderSessions.layer,
+              NodeServices.layer,
+              NodeCrypto.layer,
+            ),
+          ),
+        ),
+    );
+
+    // Avi Code addition
+    it.effect.each([
+      { runtimeMode: "auto", toolName: "Edit" },
+      { runtimeMode: "full-access", toolName: "Write" },
+      { runtimeMode: "full-access", toolName: "NotebookEdit" },
+    ] as const)(
+      "refuses $toolName in $runtimeMode Plan without asking",
+      ({ runtimeMode, toolName }) =>
+        Effect.gen(function* () {
+          const turn = yield* openPlanTurn(runtimeMode);
+          const permission = yield* requestWrite(turn, toolName, {
+            file_path: "/workspace/target.txt",
+            content: "after",
+          });
+          assert.equal(permission.first.type, "decision", "the planned edit raised an approval");
+          if (permission.first.type !== "decision") return;
+          const result = permission.first.result;
+          assert.equal(result?.behavior, "deny");
+          if (result?.behavior === "deny") {
+            assert.include(result.message, "Plan mode is active");
             assert.equal(result.toolUseID, "tool-plan-write");
           }
         }).pipe(

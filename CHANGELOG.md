@@ -42,6 +42,7 @@ Upstream: t3code 0.1.13
 
 ### Avi Code
 
+- Claude refuses file edits in plan mode instead of asking you to approve them (#351)
 - Ctrl+Z after Ctrl+W un-settles the thread and takes you back to it (#350)
 - Ctrl+Shift+T un-settles a just-settled thread before reopening older closed tabs (#350)
 
