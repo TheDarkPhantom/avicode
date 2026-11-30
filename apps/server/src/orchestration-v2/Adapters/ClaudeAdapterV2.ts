@@ -263,6 +263,7 @@ import {
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
 } from "@t3tools/provider-core/server/subagentProjection";
+import { planModeEditDenial } from "./avicode/planModeEditBlock.ts"; // Avi Code addition
 
 export const CLAUDE_PROVIDER = ProviderDriverKind.make("claudeAgent");
 /** The query exited before the turn attached, so the prompt was never offered. */
@@ -13614,6 +13615,19 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               behavior: "deny",
               message:
                 "The client captured your proposed plan. Stop here and wait for the user's feedback or implementation request in a later turn.",
+              toolUseID: callbackOptions.toolUseID,
+            } satisfies PermissionResult;
+          }
+
+          // Avi Code addition: Plan mode refuses file edits instead of asking.
+          const planEditDenial = planModeEditDenial(
+            context.input.runtimePolicy.interactionMode,
+            toolName,
+          );
+          if (planEditDenial !== undefined) {
+            return {
+              behavior: "deny",
+              message: planEditDenial,
               toolUseID: callbackOptions.toolUseID,
             } satisfies PermissionResult;
           }
