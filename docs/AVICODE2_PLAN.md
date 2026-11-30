@@ -63,7 +63,7 @@ Made 2026-11-25.
   `0.1.12` sorts above `0.0.31`, so a Latest release would make old installs pull Avi Code 2.
 - Versions are `<upstream>-avicode.N`. N counts every release and never restarts when the upstream
   version changes. Builds so far: `0.1.12-avicode.1` to `.3`, then `0.1.13-avicode.1` and `.2`
-  (counter reset by mistake), so the next after `0.1.13-avicode.5` is `.6`.
+  (counter reset by mistake), so the next after `0.1.13-avicode.6` is `.7`.
 - Never push tags. Old upstream tags carry a release workflow with no repository guard.
 
 **Upstream syncs**
