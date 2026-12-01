@@ -6073,6 +6073,71 @@ describe("ClaudeAdapterV2 background wake turns", () => {
         ),
     );
 
+    // Avi Code addition: Claude asks about MCP tools on every Plan call despite session rules.
+    it.effect("answers a tool allowed for the session without asking again", () =>
+      Effect.gen(function* () {
+        const turn = yield* openPlanTurn("full-access");
+        const sql = "mcp__supabase__execute_sql";
+        const askAndAnswer = Effect.fn("askAndAnswer")(function* (
+          toolName: string,
+          toolInput: Record<string, unknown>,
+          toolUseID: string,
+          decision: "acceptForSession" | "decline",
+        ) {
+          const permission = yield* requestWrite(turn, toolName, toolInput, { toolUseID });
+          assert.equal(permission.first.type, "request", `${toolName} did not ask`);
+          if (permission.first.type !== "request") return;
+          yield* turn.runtime.respondToRuntimeRequest({
+            requestId: permission.first.event.runtimeRequest.id,
+            decision,
+          });
+          return yield* Fiber.join(permission.decision);
+        });
+
+        const granted = yield* askAndAnswer(
+          sql,
+          { query: "select 1" },
+          "sql-1",
+          "acceptForSession",
+        );
+        assert.equal(granted?.behavior, "allow");
+
+        const repeat = yield* requestWrite(
+          turn,
+          sql,
+          { query: "select 2" },
+          { toolUseID: "sql-2" },
+        );
+        assert.equal(repeat.first.type, "decision", "the granted tool asked again");
+        if (repeat.first.type === "decision") {
+          assert.equal(repeat.first.result?.behavior, "allow");
+          if (repeat.first.result?.behavior === "allow") {
+            assert.deepEqual(repeat.first.result.updatedInput, { query: "select 2" });
+            assert.equal(repeat.first.result.toolUseID, "sql-2");
+          }
+        }
+
+        yield* askAndAnswer(
+          "mcp__supabase__apply_migration",
+          { query: "drop table t" },
+          "migration",
+          "decline",
+        );
+        yield* askAndAnswer("Bash", { command: "echo one > a.txt" }, "bash-1", "acceptForSession");
+        yield* askAndAnswer("Bash", { command: "echo two > b.txt" }, "bash-2", "decline");
+      }).pipe(
+        Effect.scoped,
+        Effect.provide(
+          Layer.mergeAll(
+            IdAllocator.layer,
+            McpProviderSessions.layer,
+            NodeServices.layer,
+            NodeCrypto.layer,
+          ),
+        ),
+      ),
+    );
+
     it.effect("denies Plan writes without asking when approvals are never allowed", () =>
       Effect.gen(function* () {
         const turn = yield* openPlanTurn("full-access", "never");
