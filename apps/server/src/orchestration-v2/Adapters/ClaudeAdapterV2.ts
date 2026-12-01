@@ -264,6 +264,7 @@ import {
   subagentThreadTitle,
 } from "@t3tools/provider-core/server/subagentProjection";
 import { planModeEditDenial } from "./avicode/planModeEditBlock.ts"; // Avi Code addition
+import { makeClaudeSessionToolGrants } from "./avicode/claudeSessionToolGrants.ts"; // Avi Code addition
 
 export const CLAUDE_PROVIDER = ProviderDriverKind.make("claudeAgent");
 /** The query exited before the turn attached, so the prompt was never offered. */
@@ -6270,6 +6271,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
     adapterOptions.settings.homePath.trim().length > 0 ||
     adapterOptions.environment.CLAUDE_CONFIG_DIR !== hostEnvironment.CLAUDE_CONFIG_DIR;
   const announcedBypassDowngrades = new Set<ThreadId>();
+  const sessionToolGrants = makeClaudeSessionToolGrants(); // Avi Code addition
   // Native session ids, so a resumed session does not repeat its notice.
   const announcedAutoFallbacks = new Set<string>();
   const resolveBypassAvailability = (cwd: string | null) =>
@@ -13674,6 +13676,15 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             } satisfies PermissionResult;
           }
 
+          // Avi Code addition: answer a tool the user already allowed for this thread.
+          if (sessionToolGrants.allows(context.input.threadId, toolName, callbackOptions)) {
+            return {
+              behavior: "allow",
+              updatedInput: toolInput,
+              toolUseID: callbackOptions.toolUseID,
+            } satisfies PermissionResult;
+          }
+
           const requestKind = providerRequestKindFromClaudeTool(toolName);
           // The user approves the command itself; Claude's title and description only summarize it.
           const command = inputRecordValue(nativeToolInput, "command");
@@ -13740,7 +13751,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
           );
           if (!(yield* Deferred.isDone(decision))) yield* cancelWithdrawnRequest(artifacts);
 
-          return permissionResultFromDecision({
+          const permissionResult = permissionResultFromDecision({
             toolName,
             ...resolvedDecision,
             toolInput,
@@ -13750,6 +13761,11 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
               ? {}
               : { suggestions: callbackOptions.suggestions }),
           });
+          // Avi Code addition: keep the grant past Plan mode and idle releases.
+          if (permissionResult.behavior === "allow") {
+            sessionToolGrants.remember(context.input.threadId, permissionResult.updatedPermissions);
+          }
+          return permissionResult;
         });
 
         const canUseTool: CanUseTool = (toolName, toolInput, callbackOptions) =>
