@@ -203,6 +203,9 @@ This overrides upstream's "Never make a PR unless the developer explicitly asks"
 - Unwanted upstream workflows are disabled in repo settings, never deleted, so syncs don't conflict.
   See `docs/UPSTREAM_SYNC.md`.
 - Before porting an old fork optimization, check the problem still exists upstream. If not, drop it.
+- Fork strings are not translated, and must be tagged templates (``gt`…` ``); GT skips `gt("…")`.
+  On a catalog conflict, take upstream's catalogs and append each fork key with its English text,
+  keeping upstream's key order so the next sync merges cleanly. `vp run i18n:check` must pass.
 
 ## Changelog
 

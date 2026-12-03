@@ -7,6 +7,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   aviCodeRebrandPlugin,
   aviCodeServerRebrandPlugin,
+  CATALOG_FORMATS,
   loadHashMessage,
   rebrandProductName,
   rebrandSourceText,
@@ -100,7 +101,7 @@ describe("aviCodeRebrandPlugin", () => {
 
     expect(rebranded.length).toBeGreaterThan(20);
     for (const [key, value] of rebranded) {
-      const formats = ["ICU", "JSX"].map((format) => hashMessage(value, { $format: format }));
+      const formats = CATALOG_FORMATS.map((format) => hashMessage(value, { $format: format }));
       expect(formats).toContain(key);
       expect(german).toHaveProperty(key);
     }

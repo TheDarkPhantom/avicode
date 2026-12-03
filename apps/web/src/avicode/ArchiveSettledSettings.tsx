@@ -23,19 +23,17 @@ export function ArchiveSettledThreadsRow() {
   const choices =
     days === null || PRESET_DAYS.includes(days) ? PRESET_DAYS : [...PRESET_DAYS, days];
   const label = (value: number | null) =>
-    value === null ? gt("Never") : gt("After {days} days", { days: value });
+    value === null ? gt`Never` : gt`After ${{ days: value }} days`;
   return (
     <SettingsRow
       {...setting("avicode-archive-settled-threads")}
       serverScoped
       settingKeys={["aviCodeArchiveSettledAfterDays"]}
-      description={gt(
-        "Settled threads are archived once they stay settled this long. Threads a scheduled task posts into are kept.",
-      )}
+      description={gt`Settled threads are archived once they stay settled this long. Threads a scheduled task posts into are kept.`}
       resetAction={
         days !== DEFAULT_AVICODE_ARCHIVE_SETTLED_AFTER_DAYS ? (
           <SettingResetButton
-            ariaLabel={gt("Reset archive settled threads to default")}
+            ariaLabel={gt`Reset archive settled threads to default`}
             onClick={() =>
               updateSettings({
                 aviCodeArchiveSettledAfterDays: DEFAULT_AVICODE_ARCHIVE_SETTLED_AFTER_DAYS,
@@ -57,7 +55,7 @@ export function ArchiveSettledThreadsRow() {
           <SelectTrigger
             size="sm"
             className="w-full sm:w-40"
-            aria-label={gt("Archive settled threads")}
+            aria-label={gt`Archive settled threads`}
           >
             <SelectValue>{label(days)}</SelectValue>
           </SelectTrigger>

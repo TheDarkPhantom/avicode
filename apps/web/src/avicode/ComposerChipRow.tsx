@@ -37,7 +37,7 @@ export function ComposerChipRow({
           size="xs"
           disabled={disabled}
           title={chip.text}
-          aria-label={gt("Send {label}", { label: chip.label })}
+          aria-label={gt`Send ${{ label: chip.label }}`}
           onClick={() => onPick(chip.text)}
         >
           <ComposerChipDot color={chip.color} />

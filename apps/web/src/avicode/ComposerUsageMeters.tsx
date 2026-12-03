@@ -1,7 +1,7 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { formatTokens, formatUsd } from "@t3tools/shared/usageFormat";
-import { useGT, useLocale, useMessages } from "gt-react";
+import { useGT, useLocale, useMessages, part, plural } from "gt-react";
 import { CoinsIcon, Minimize2Icon } from "lucide-react";
 import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
 
@@ -182,15 +182,15 @@ function ContextWindowMeter(props: {
           size="icon-sm"
           aria-label={
             used !== null
-              ? gt("Context window: {used}% used", { used })
-              : gt("Context window: {usedTokens} tokens used", { usedTokens })
+              ? gt`Context window: ${{ used }}% used`
+              : gt`Context window: ${{ usedTokens }} tokens used`
           }
         />
       }
     >
       <div className="flex flex-col gap-2 py-1 text-xs">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-medium text-muted-foreground">{gt("Context window")}</span>
+          <span className="font-medium text-muted-foreground">{gt`Context window`}</span>
           <span className="tabular-nums text-muted-foreground">
             {maxTokens !== null && used !== null
               ? `${used}% · ${usedTokens} / ${formatContextWindowTokens(maxTokens)}`
@@ -212,7 +212,7 @@ function ContextWindowMeter(props: {
             onClick={props.onCompact}
           >
             <Minimize2Icon aria-hidden />
-            {gt("Compact context")}
+            {gt`Compact context`}
           </Button>
         </div>
       </div>
@@ -257,42 +257,49 @@ function ThreadUsageBadge(props: {
           size="xs"
           aria-label={
             cost === null
-              ? gt("Thread usage: {tokens} tokens", { tokens })
-              : gt("Thread usage: {tokens} tokens, about {cost}", { tokens, cost })
+              ? gt`Thread usage: ${{ tokens }} tokens`
+              : gt`Thread usage: ${{ tokens }} tokens, about ${{ cost }}`
           }
         />
       }
     >
       <div className="flex flex-col gap-1.5 py-1 text-xs">
         <div className="flex items-center justify-between gap-3">
-          <span className="font-medium text-muted-foreground">{gt("Thread usage")}</span>
+          <span className="font-medium text-muted-foreground">{gt`Thread usage`}</span>
           <span className="text-muted-foreground">
-            {gt("{count, plural, one {{count} turn} other {{count} turns}}", {
-              count: totals.turns,
-            })}
+            {gt`${plural(
+              { count: totals.turns },
+              {
+                one: part`${{ count: totals.turns }} turn`,
+                other: part`${{ count: totals.turns }} turns`,
+              },
+            )}`}
           </span>
         </div>
         <CardRow
-          label={gt("Input", { $context: "input tokens" })}
+          label={gt({ context: "input tokens" })`Input`}
           value={formatTokens(totals.inputTokens)}
         />
         {totals.cachedInputTokens > 0 ? (
-          <CardRow label={gt("Cache reads")} value={formatTokens(totals.cachedInputTokens)} />
+          <CardRow label={gt`Cache reads`} value={formatTokens(totals.cachedInputTokens)} />
         ) : null}
         {totals.cacheCreationTokens > 0 ? (
-          <CardRow label={gt("Cache writes")} value={formatTokens(totals.cacheCreationTokens)} />
+          <CardRow label={gt`Cache writes`} value={formatTokens(totals.cacheCreationTokens)} />
         ) : null}
         <CardRow
-          label={gt("Output", { $context: "output tokens" })}
+          label={gt({ context: "output tokens" })`Output`}
           value={formatTokens(totals.outputTokens)}
         />
-        <CardRow label={gt("Estimated cost")} value={cost ?? "-"} />
+        <CardRow label={gt`Estimated cost`} value={cost ?? "-"} />
         {totals.unpricedTurns > 0 ? (
           <p className="text-pretty text-muted-foreground">
-            {gt(
-              "{count, plural, one {{count} turn has no known price and is left out of the cost.} other {{count} turns have no known price and are left out of the cost.}}",
+            {gt`${plural(
               { count: totals.unpricedTurns },
-            )}
+              {
+                one: part`${{ count: totals.unpricedTurns }} turn has no known price and is left out of the cost.`,
+                other: part`${{ count: totals.unpricedTurns }} turns have no known price and are left out of the cost.`,
+              },
+            )}`}
           </p>
         ) : null}
       </div>
@@ -344,7 +351,7 @@ function ProviderQuotaMeter({
           type="button"
           variant="ghost-muted"
           size="xs"
-          aria-label={gt("Usage limits: {left}% left", { left })}
+          aria-label={gt`Usage limits: ${{ left }}% left`}
         />
       }
     >

@@ -72,9 +72,7 @@ export function ProjectArchivedThreadsMenu(props: {
                   data-testid="project-archived-threads-button"
                   size="icon-xs"
                   variant="ghost-muted"
-                  aria-label={gt("Settled and archived threads in {project}", {
-                    project: group.displayName,
-                  })}
+                  aria-label={gt`Settled and archived threads in ${{ project: group.displayName }}`}
                 />
               }
             />
@@ -82,7 +80,7 @@ export function ProjectArchivedThreadsMenu(props: {
         >
           <ArchiveIcon aria-hidden />
         </TooltipTrigger>
-        <TooltipPopup>{gt("Settled and archived threads")}</TooltipPopup>
+        <TooltipPopup>{gt`Settled and archived threads`}</TooltipPopup>
       </Tooltip>
       {/* The popup unmounts while closed, so the lists load only when opened. */}
       <MenuPopup side="right" align="start" className="w-80">
@@ -148,7 +146,7 @@ function ProjectArchivedThreadsMenuContent(props: {
   return (
     <>
       <MenuGroup>
-        <MenuGroupLabel>{gt("Settled", { $context: "sidebar section" })}</MenuGroupLabel>
+        <MenuGroupLabel>{gt({ context: "sidebar section" })`Settled`}</MenuGroupLabel>
         {settled.slice(0, settledShown).map((thread) => (
           <MenuItem
             key={threadKey(thread)}
@@ -169,11 +167,11 @@ function ProjectArchivedThreadsMenuContent(props: {
         {olderSettled.loading && settled.length < settledShown ? (
           <MenuItem disabled>
             <Spinner aria-hidden size="sm" tone="muted" />
-            <MenuItemLabel>{gt("Loading…")}</MenuItemLabel>
+            <MenuItemLabel>{gt`Loading…`}</MenuItemLabel>
           </MenuItem>
         ) : settledTotal === 0 ? (
           <MenuItem disabled>
-            <MenuItemLabel>{gt("No settled threads")}</MenuItemLabel>
+            <MenuItemLabel>{gt`No settled threads`}</MenuItemLabel>
           </MenuItem>
         ) : null}
         {settledTotal > settledShown ? (
@@ -182,14 +180,14 @@ function ProjectArchivedThreadsMenuContent(props: {
             onClick={() => setSettledShown((count) => count + PAGE_SIZE)}
           >
             <MenuItemLabel>
-              {gt("Show more settled ({count} more)", { count: settledTotal - settledShown })}
+              {gt`Show more settled (${{ count: settledTotal - settledShown }} more)`}
             </MenuItemLabel>
           </MenuItem>
         ) : null}
       </MenuGroup>
       <MenuSeparator />
       <MenuGroup>
-        <MenuGroupLabel>{gt("Archived", { $context: "sidebar section" })}</MenuGroupLabel>
+        <MenuGroupLabel>{gt({ context: "sidebar section" })`Archived`}</MenuGroupLabel>
         {archived.slice(0, archivedShown).map((thread) => (
           <MenuItem
             key={threadKey(thread)}
@@ -209,10 +207,10 @@ function ProjectArchivedThreadsMenuContent(props: {
             {archive.isLoading ? <Spinner aria-hidden size="sm" tone="muted" /> : null}
             <MenuItemLabel>
               {archive.isLoading
-                ? gt("Loading…")
+                ? gt`Loading…`
                 : archive.error
-                  ? gt("Could not load archived threads")
-                  : gt("No archived threads")}
+                  ? gt`Could not load archived threads`
+                  : gt`No archived threads`}
             </MenuItemLabel>
           </MenuItem>
         ) : null}
@@ -222,7 +220,7 @@ function ProjectArchivedThreadsMenuContent(props: {
             onClick={() => setArchivedShown((count) => count + PAGE_SIZE)}
           >
             <MenuItemLabel>
-              {gt("Show more archived ({count} more)", { count: archived.length - archivedShown })}
+              {gt`Show more archived (${{ count: archived.length - archivedShown }} more)`}
             </MenuItemLabel>
           </MenuItem>
         ) : null}

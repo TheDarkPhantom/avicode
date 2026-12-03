@@ -55,12 +55,10 @@ function FolderNameForm(props: { readonly request: SidebarFolderNameRequest }) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>
-          {request.kind === "rename" ? gt("Rename folder") : gt("New folder")}
-        </DialogTitle>
+        <DialogTitle>{request.kind === "rename" ? gt`Rename folder` : gt`New folder`}</DialogTitle>
         {request.kind === "create" && request.projectName !== undefined ? (
           <DialogDescription>
-            {gt("Create a folder and move {project} into it.", { project: request.projectName })}
+            {gt`Create a folder and move ${{ project: request.projectName }} into it.`}
           </DialogDescription>
         ) : null}
       </DialogHeader>
@@ -77,8 +75,8 @@ function FolderNameForm(props: { readonly request: SidebarFolderNameRequest }) {
             autoFocus
             value={name}
             maxLength={FOLDER_NAME_MAX_CHARS}
-            placeholder={gt("Folder name")}
-            aria-label={gt("Folder name")}
+            placeholder={gt`Folder name`}
+            aria-label={gt`Folder name`}
             onChange={(event) => setName(event.target.value)}
           />
         </form>

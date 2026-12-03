@@ -111,11 +111,11 @@ function ReleaseBlock({ release }: { release: ChangelogRelease }) {
     <article className="flex flex-col gap-4">
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border/60 pb-2">
         <h2 className="text-lg font-semibold text-foreground">
-          {release.isUnreleased ? gt("Unreleased") : release.version}
+          {release.isUnreleased ? gt`Unreleased` : release.version}
         </h2>
         {release.version === APP_VERSION ? (
           <Badge size="sm" variant="secondary">
-            {gt("Installed", { $context: "badge on the version that is running now" })}
+            {gt({ context: "badge on the version that is running now" })`Installed`}
           </Badge>
         ) : null}
         {release.date ? (
@@ -123,10 +123,7 @@ function ReleaseBlock({ release }: { release: ChangelogRelease }) {
         ) : null}
         {release.upstreamVersion ? (
           <span className="ms-auto text-xs text-muted-foreground">
-            {gt("Based on {upstream} {version}", {
-              upstream: UPSTREAM_NAME,
-              version: release.upstreamVersion,
-            })}
+            {gt`Based on ${{ upstream: UPSTREAM_NAME }} ${{ version: release.upstreamVersion }}`}
           </span>
         ) : null}
       </header>
@@ -145,19 +142,16 @@ function ReleaseBlock({ release }: { release: ChangelogRelease }) {
 export function ChangelogPage() {
   const gt = useGT();
   return (
-    <AppRouteModal label={gt("Changelog")}>
+    <AppRouteModal label={gt`Changelog`}>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex min-h-12 shrink-0 items-center gap-1 border-b ps-5 pe-2">
-          <h1 className="min-w-0 flex-1 text-sm font-medium text-foreground">{gt("Changelog")}</h1>
+          <h1 className="min-w-0 flex-1 text-sm font-medium text-foreground">{gt`Changelog`}</h1>
           <AppRouteModalClose />
         </header>
         <ScrollArea className="min-h-0 flex-1">
           <WorkspacePageContainer className="gap-10">
             <p className="max-w-2xl text-sm leading-normal text-muted-foreground">
-              {gt(
-                "Each release lists what {fork} changed and what syncing with {upstream} brought in, credited to whoever wrote it.",
-                { fork: FORK_NAME, upstream: UPSTREAM_NAME },
-              )}
+              {gt`Each release lists what ${{ fork: FORK_NAME }} changed and what syncing with ${{ upstream: UPSTREAM_NAME }} brought in, credited to whoever wrote it.`}
             </p>
             {CHANGELOG_RELEASES.length === 0 ? (
               <p className="text-sm text-muted-foreground">
