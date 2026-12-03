@@ -1,6 +1,6 @@
 import { ProviderDriverKind, type EnvironmentId, type UsageSummaryInput } from "@t3tools/contracts";
 import { formatCount, formatTokens, formatUsd } from "@t3tools/shared/usageFormat";
-import { T, useGT, useLocale, useMessages } from "gt-react";
+import { T, useGT, useLocale, useMessages, part, plural } from "gt-react";
 import { ChevronRightIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -103,10 +103,13 @@ function EnvironmentRepositories({
       <Tooltip>
         <TooltipTrigger render={<span />}>{`${formatUsd(totals.costUsd, locale)}*`}</TooltipTrigger>
         <TooltipPopup side="top">
-          {gt(
-            "{count, plural, one {{count} turn has no cost} other {{count} turns have no cost}}",
+          {gt`${plural(
             { count: totals.unpricedTurns },
-          )}
+            {
+              one: part`${{ count: totals.unpricedTurns }} turn has no cost`,
+              other: part`${{ count: totals.unpricedTurns }} turns have no cost`,
+            },
+          )}`}
         </TooltipPopup>
       </Tooltip>
     );
@@ -149,7 +152,7 @@ function EnvironmentRepositories({
           ) : (
             rows.flatMap((row) => {
               const isOpen = expanded.has(row.key);
-              const name = repositoryLabel(row) ?? gt("Unknown repository");
+              const name = repositoryLabel(row) ?? gt`Unknown repository`;
               const figures = (totals: UsageTotals) => (
                 <>
                   <td className="py-2 pl-6 text-foreground">{costCell(totals)}</td>
@@ -209,9 +212,7 @@ function EnvironmentRepositories({
                       key={`${row.key}\0${account.providerInstanceId}\0${account.driver}\0${model.model ?? ""}`}
                       className="border-b border-border/50 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums"
                     >
-                      <td className="py-1.5 pl-14 text-left">
-                        {model.model ?? gt("Unknown model")}
-                      </td>
+                      <td className="py-1.5 pl-14 text-left">{model.model ?? gt`Unknown model`}</td>
                       {figures(model)}
                     </tr>
                   )),

@@ -1,5 +1,5 @@
 import type { ClientSettings } from "@t3tools/contracts/settings";
-import { msg } from "gt-react";
+import { msg, type Msg } from "gt-react";
 
 type NotificationSound = ClientSettings["aviCodeNotificationSoundInput"];
 type SynthesisedSound = Exclude<NotificationSound, "default">;
@@ -20,13 +20,13 @@ interface SynthPreset {
 }
 
 export const AVICODE_NOTIFICATION_SOUND_LABELS = {
-  default: msg("Default", { $context: "notification sound, the app's built-in sound" }),
-  pebble: msg("Pebble", { $context: "notification sound name" }),
-  marimba: msg("Marimba", { $context: "notification sound name" }),
-  pluck: msg("Pluck", { $context: "notification sound name" }),
-  glass: msg("Glass", { $context: "notification sound name" }),
-  chime: msg("Chime", { $context: "notification sound name" }),
-} satisfies Record<NotificationSound, string>;
+  default: msg({ context: "notification sound, the app's built-in sound" })`Default`,
+  pebble: msg({ context: "notification sound name" })`Pebble`,
+  marimba: msg({ context: "notification sound name" })`Marimba`,
+  pluck: msg({ context: "notification sound name" })`Pluck`,
+  glass: msg({ context: "notification sound name" })`Glass`,
+  chime: msg({ context: "notification sound name" })`Chime`,
+} satisfies Record<NotificationSound, string | Msg>;
 
 /** Presets differ in rhythm and timbre, not just pitch, so they stay distinct across a room. */
 export const AVICODE_NOTIFICATION_SOUND_PRESETS = {

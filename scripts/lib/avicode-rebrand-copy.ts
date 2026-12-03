@@ -38,6 +38,9 @@ const REBRANDED_TEXT = /T3 Code|https:\/\/t3\.codes/;
 
 type HashMessage = (message: unknown, options: { readonly $format: string }) => string;
 
+/** gt`…`/msg`…` strings hash as message trees, plain <T> children as JSX. */
+export const CATALOG_FORMATS = ["MESSAGE_TREE", "JSX"] as const;
+
 export const rebrandProductName = (text: string): string =>
   text.replace(UPSTREAM_NAME, AVICODE_IDENTITY.productName);
 
@@ -75,7 +78,7 @@ export function loadHashMessage(appDir: string): HashMessage {
   } catch {
     entry = NodeModule.createRequire(fromApp.resolve("gt-react")).resolve("gt-i18n/internal");
   }
-  return (fromApp(entry) as { readonly hashMessage: HashMessage }).hashMessage;
+  return (fromApp(entry) as { readonly hashContent: HashMessage }).hashContent;
 }
 
 /** Old key to new key for every English entry the rewrite changes. */
@@ -88,9 +91,9 @@ function rebrandedKeys(
     const text = JSON.stringify(value);
     const rebranded = rebrandSourceText(text);
     if (rebranded === text) continue;
-    // Strings come from gt()/msg() (ICU) or plain <T> children (JSX). An entry with $context hashes
-    // neither way and stays under its old key, so other languages show it in English.
-    const format = ["ICU", "JSX"].find((each) => hashMessage(value, { $format: each }) === key);
+    // An entry with a context hashes neither way and stays under its old key, so other languages
+    // show it in English.
+    const format = CATALOG_FORMATS.find((each) => hashMessage(value, { $format: each }) === key);
     if (format) keys.set(key, hashMessage(JSON.parse(rebranded), { $format: format }));
   }
   return keys;

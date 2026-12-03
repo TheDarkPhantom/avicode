@@ -48,7 +48,7 @@ export function useThreadArchiveShortcuts(input: {
       const api = readLocalApi();
       if (!api) return;
       const confirmed = await settlePromise(() =>
-        api.dialogs.confirm(m(msg('Archive thread "{title}"?', { title }))),
+        api.dialogs.confirm(m(msg`Archive thread "${{ title }}"?`)),
       );
       if (confirmed._tag === "Failure" || !confirmed.value) return;
     }
@@ -63,10 +63,10 @@ export function useThreadArchiveShortcuts(input: {
       stackedThreadToast({
         type: "error",
         title: didArchive
-          ? m(msg("Thread archived, but navigation failed"))
-          : m(msg("Failed to archive thread")),
+          ? m(msg`Thread archived, but navigation failed`)
+          : m(msg`Failed to archive thread`),
         description:
-          thrownErrorMessage(squashAtomCommandFailure(result), m) ?? m(msg("An error occurred.")),
+          thrownErrorMessage(squashAtomCommandFailure(result), m) ?? m(msg`An error occurred.`),
       }),
     );
   };

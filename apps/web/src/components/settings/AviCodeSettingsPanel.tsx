@@ -35,13 +35,11 @@ function ShowThreadDetailsRow() {
     <SettingsRow
       {...setting("avicode-show-thread-details")}
       devicePreference
-      description={gt(
-        "Off, every chat opens with its details card closed. Open it for one chat with the details button in the chat header.",
-      )}
+      description={gt`Off, every chat opens with its details card closed. Open it for one chat with the details button in the chat header.`}
       resetAction={
         showThreadDetails !== DEFAULT_SHOW_THREAD_DETAILS ? (
           <SettingResetButton
-            ariaLabel={gt("Reset show thread details to default")}
+            ariaLabel={gt`Reset show thread details to default`}
             onClick={() =>
               void updateClientSettings({ aviCodeShowThreadDetails: DEFAULT_SHOW_THREAD_DETAILS })
             }
@@ -54,7 +52,7 @@ function ShowThreadDetailsRow() {
           onCheckedChange={(checked) =>
             void updateClientSettings({ aviCodeShowThreadDetails: Boolean(checked) })
           }
-          aria-label={gt("Show thread details")}
+          aria-label={gt`Show thread details`}
         />
       }
     />
@@ -71,13 +69,11 @@ function StartInPlanModeRow() {
     <SettingsRow
       {...setting("avicode-start-in-plan-mode")}
       devicePreference
-      description={gt(
-        "New chats open in plan mode instead of copying the mode of the chat you are in. You can still switch any chat to Build.",
-      )}
+      description={gt`New chats open in plan mode instead of copying the mode of the chat you are in. You can still switch any chat to Build.`}
       resetAction={
         startInPlanMode !== DEFAULT_START_IN_PLAN_MODE ? (
           <SettingResetButton
-            ariaLabel={gt("Reset start new chats in plan mode to default")}
+            ariaLabel={gt`Reset start new chats in plan mode to default`}
             onClick={() =>
               void updateClientSettings({
                 aviCodeNewThreadsStartInPlanMode: DEFAULT_START_IN_PLAN_MODE,
@@ -92,7 +88,7 @@ function StartInPlanModeRow() {
           onCheckedChange={(checked) =>
             void updateClientSettings({ aviCodeNewThreadsStartInPlanMode: Boolean(checked) })
           }
-          aria-label={gt("Start new chats in plan mode")}
+          aria-label={gt`Start new chats in plan mode`}
         />
       }
     />
@@ -107,13 +103,11 @@ function WindowTitleNamesRow() {
     <SettingsRow
       {...setting("avicode-window-title-names")}
       devicePreference
-      description={gt(
-        "Time trackers like ALFRED and ActivityWatch read the window title to log what you work on. Off, the title shows only the app name.",
-      )}
+      description={gt`Time trackers like ALFRED and ActivityWatch read the window title to log what you work on. Off, the title shows only the app name.`}
       resetAction={
         showNames !== DEFAULT_SHOW_NAMES ? (
           <SettingResetButton
-            ariaLabel={gt("Reset window title names to default")}
+            ariaLabel={gt`Reset window title names to default`}
             onClick={() =>
               void updateClientSettings({ aviCodeWindowTitleShowNames: DEFAULT_SHOW_NAMES })
             }
@@ -126,7 +120,7 @@ function WindowTitleNamesRow() {
           onCheckedChange={(checked) =>
             void updateClientSettings({ aviCodeWindowTitleShowNames: Boolean(checked) })
           }
-          aria-label={gt("Show repository and thread in the window title")}
+          aria-label={gt`Show repository and thread in the window title`}
         />
       }
     />
@@ -160,16 +154,16 @@ function NotificationSoundRow({ kind }: { kind: NotificationSoundKind }) {
       devicePreference
       description={
         kind === "input"
-          ? gt("Plays when a thread needs input or approval, if notification sound is on.")
-          : gt("Plays when a thread finishes, if notification sound is on.")
+          ? gt`Plays when a thread needs input or approval, if notification sound is on.`
+          : gt`Plays when a thread finishes, if notification sound is on.`
       }
       resetAction={
         sound !== defaultSound ? (
           <SettingResetButton
             ariaLabel={
               kind === "input"
-                ? gt("Reset the needs-you sound to default")
-                : gt("Reset the finished sound to default")
+                ? gt`Reset the needs-you sound to default`
+                : gt`Reset the finished sound to default`
             }
             onClick={() => void updateClientSettings({ [key]: defaultSound })}
           />
@@ -188,8 +182,8 @@ function NotificationSoundRow({ kind }: { kind: NotificationSoundKind }) {
               className="w-full sm:w-40"
               aria-label={
                 kind === "input"
-                  ? gt("Sound when an agent needs you")
-                  : gt("Sound when an agent finishes")
+                  ? gt`Sound when an agent needs you`
+                  : gt`Sound when an agent finishes`
               }
             >
               <SelectValue>{m(AVICODE_NOTIFICATION_SOUND_LABELS[sound])}</SelectValue>
@@ -205,7 +199,7 @@ function NotificationSoundRow({ kind }: { kind: NotificationSoundKind }) {
           <Button
             size="icon-sm"
             variant="outline"
-            aria-label={gt("Play sound")}
+            aria-label={gt`Play sound`}
             // Unlocking on pointerdown gives the audio context time to resume before the click.
             onPointerDown={unlockNotificationAudio}
             onClick={() => {
@@ -225,20 +219,20 @@ export function AviCodeSettingsPanel() {
   const gt = useGT();
   return (
     <SettingsPageContainer>
-      <SettingsSection id="avicode-chats" title={gt("Chats")}>
+      <SettingsSection id="avicode-chats" title={gt`Chats`}>
         <StartInPlanModeRow />
         <ShowThreadDetailsRow />
         <QuickSendChipsRow />
         <ArchiveSettledThreadsRow />
       </SettingsSection>
-      <SettingsSection id="avicode-sidebar" title={gt("Sidebar folders")}>
+      <SettingsSection id="avicode-sidebar" title={gt`Sidebar folders`}>
         <SidebarFoldersRow />
         <SidebarFolderAttentionRow />
       </SettingsSection>
-      <SettingsSection id="avicode-privacy" title={gt("Privacy")}>
+      <SettingsSection id="avicode-privacy" title={gt`Privacy`}>
         <WindowTitleNamesRow />
       </SettingsSection>
-      <SettingsSection id="avicode-notification-sounds" title={gt("Notification sounds")}>
+      <SettingsSection id="avicode-notification-sounds" title={gt`Notification sounds`}>
         <NotificationSoundRow kind="input" />
         <NotificationSoundRow kind="completion" />
       </SettingsSection>

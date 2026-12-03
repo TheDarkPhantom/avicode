@@ -55,15 +55,15 @@ function BookmarkForm({
       <Input
         autoFocus
         size="sm"
-        aria-label={gt("Bookmark name")}
-        placeholder={gt("Name", { $context: "bookmark name field" })}
+        aria-label={gt`Bookmark name`}
+        placeholder={gt({ context: "bookmark name field" })`Name`}
         value={name}
         onChange={(event) => setName(event.target.value)}
         className="w-40"
       />
       <Input
         size="sm"
-        aria-label={gt("Bookmark URL")}
+        aria-label={gt`Bookmark URL`}
         placeholder="example.com"
         value={url}
         onChange={(event) => setUrl(event.target.value)}
@@ -114,7 +114,7 @@ function BookmarkChip({
                 type="button"
                 variant="ghost-muted"
                 size="icon-micro"
-                aria-label={gt("Actions for {name}", { name: bookmark.name })}
+                aria-label={gt`Actions for ${{ name: bookmark.name }}`}
               />
             }
           >
@@ -183,8 +183,8 @@ export function PreviewBookmarksBar({
             type="button"
             variant="ghost-muted"
             size="icon-xs"
-            aria-label={gt("Add bookmark")}
-            title={gt("Add bookmark")}
+            aria-label={gt`Add bookmark`}
+            title={gt`Add bookmark`}
             onClick={() => setEditing({ mode: "add" })}
           >
             <Plus />

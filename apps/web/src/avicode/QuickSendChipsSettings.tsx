@@ -5,7 +5,7 @@ import {
   DEFAULT_CLIENT_SETTINGS,
   type AviCodeChip,
 } from "@t3tools/contracts/settings";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react";
 import { CheckIcon, PencilIcon, PlusIcon, XIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -29,15 +29,15 @@ import {
 
 const DEFAULT_CHIPS = DEFAULT_CLIENT_SETTINGS.aviCodeChips;
 
-const COLOR_LABELS: Record<ChipColorToken, string> = {
-  blue: msg("Blue"),
-  green: msg("Green"),
-  teal: msg("Teal"),
-  purple: msg("Purple"),
-  pink: msg("Pink"),
-  rose: msg("Rose"),
-  orange: msg("Orange"),
-  amber: msg("Amber"),
+const COLOR_LABELS: Record<ChipColorToken, string | Msg> = {
+  blue: msg`Blue`,
+  green: msg`Green`,
+  teal: msg`Teal`,
+  purple: msg`Purple`,
+  pink: msg`Pink`,
+  rose: msg`Rose`,
+  orange: msg`Orange`,
+  amber: msg`Amber`,
 };
 
 /** `id` is null while adding a new chip. */
@@ -95,13 +95,11 @@ export function QuickSendChipsRow() {
     <SettingsRow
       {...setting("avicode-quick-send-chips")}
       devicePreference
-      description={gt(
-        "Chips sit under the message box while it is empty. Clicking one sends its message right away.",
-      )}
+      description={gt`Chips sit under the message box while it is empty. Clicking one sends its message right away.`}
       resetAction={
         sameChips(chips, DEFAULT_CHIPS) ? null : (
           <SettingResetButton
-            ariaLabel={gt("Reset quick-send chips to default")}
+            ariaLabel={gt`Reset quick-send chips to default`}
             onClick={() => {
               setDraft(null);
               saveChips(DEFAULT_CHIPS);
@@ -124,7 +122,7 @@ export function QuickSendChipsRow() {
               <Button
                 variant="ghost-muted"
                 size="icon-sm"
-                aria-label={gt("Edit the {label} chip", { label: chip.label })}
+                aria-label={gt`Edit the ${{ label: chip.label }} chip`}
                 onClick={() =>
                   setDraft({ id: chip.id, label: chip.label, color: chip.color, text: chip.text })
                 }
@@ -134,7 +132,7 @@ export function QuickSendChipsRow() {
               <Button
                 variant="ghost-muted"
                 size="icon-sm"
-                aria-label={gt("Remove the {label} chip", { label: chip.label })}
+                aria-label={gt`Remove the ${{ label: chip.label }} chip`}
                 onClick={() => {
                   if (draft?.id === chip.id) setDraft(null);
                   saveChips(chips.filter((candidate) => candidate.id !== chip.id));
@@ -193,7 +191,7 @@ function ChipForm(props: {
 
   return (
     <form
-      aria-label={draft.id === null ? gt("New chip") : gt("Edit chip")}
+      aria-label={draft.id === null ? gt`New chip` : gt`Edit chip`}
       className="flex max-w-md flex-col gap-2 py-1"
       onSubmit={submit}
     >
@@ -203,8 +201,8 @@ function ChipForm(props: {
         autoFocus
         value={draft.label}
         maxLength={AVICODE_CHIP_MAX_LABEL_CHARS}
-        placeholder={gt("Label, like pr merge")}
-        aria-label={gt("Chip label")}
+        placeholder={gt`Label, like pr merge`}
+        aria-label={gt`Chip label`}
         aria-invalid={duplicate || undefined}
         onChange={(event) => onChange({ ...draft, label: event.target.value })}
       />
@@ -213,11 +211,11 @@ function ChipForm(props: {
         rows={3}
         value={draft.text}
         maxLength={AVICODE_CHIP_MAX_TEXT_CHARS}
-        placeholder={gt("Message to send")}
-        aria-label={gt("Chip message")}
+        placeholder={gt`Message to send`}
+        aria-label={gt`Chip message`}
         onChange={(event) => onChange({ ...draft, text: event.target.value })}
       />
-      <div role="group" aria-label={gt("Chip color")} className="flex items-center gap-1.5">
+      <div role="group" aria-label={gt`Chip color`} className="flex items-center gap-1.5">
         {CHIP_COLOR_TOKENS.map((token) => (
           <button
             key={token}

@@ -922,10 +922,9 @@ it("bounds the parts of a megabyte of approval text and still shows what it ends
   }
 });
 
-// Avi Code addition: this fork's CI runners take 3.5 to 5.6 s here, past the 5 s default.
-// oxlint-disable-next-line t3code/no-test-timeout-or-unreasoned-skip -- CPU-bound scan of 1 MB, not a hidden wait.
-it("splits a megabyte of approval text the same way as a short one", () => {
-  const size = 1 << 20;
+it("splits long approval text the same way as a short one", () => {
+  // Long enough that work growing faster than the text times out; a megabyte took a second.
+  const size = 1 << 16;
   const fill = (unit: string) => unit.repeat(size / unit.length);
   const count = (text: string) => {
     const { parts } = approvalTextParts(text, {
@@ -947,4 +946,4 @@ it("splits a megabyte of approval text the same way as a short one", () => {
   // Every other character named: one run each.
   expect(count(fill("a\r"))).toEqual([size, size / 2]);
   expect(count(fill("a"))).toEqual([1, 0]);
-}, 20_000);
+});

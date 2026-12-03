@@ -23,10 +23,10 @@ const DOT_CLASS_NAME = {
 } as const;
 
 const DOT_LABEL = {
-  attention: msg(", needs you", { $context: "project folder status, read after its name" }),
-  failed: msg(", failed", { $context: "project folder status, read after its name" }),
-  unread: msg(", done", { $context: "project folder status, read after its name" }),
-  working: msg(", working", { $context: "project folder status, read after its name" }),
+  attention: msg({ context: "project folder status, read after its name" })`, needs you`,
+  failed: msg({ context: "project folder status, read after its name" })`, failed`,
+  unread: msg({ context: "project folder status, read after its name" })`, done`,
+  working: msg({ context: "project folder status, read after its name" })`, working`,
 } as const;
 
 function isFolderDrag(event: DragEvent) {
@@ -44,9 +44,9 @@ async function showFolderMenu(
   const clicked = await settlePromise(() =>
     api.contextMenu.show(
       [
-        { id: "rename", label: gt("Rename folder…") },
-        { id: "hide", label: gt("Hide folder") },
-        { id: "delete", label: gt("Delete folder"), destructive: true, separatorBefore: true },
+        { id: "rename", label: gt`Rename folder…` },
+        { id: "hide", label: gt`Hide folder` },
+        { id: "delete", label: gt`Delete folder`, destructive: true, separatorBefore: true },
       ],
       position,
       source,
@@ -64,8 +64,8 @@ async function showFolderMenu(
       const confirmed = await settlePromise(() =>
         api.dialogs.confirm(
           [
-            gt("Delete the folder {name}?", { name: folder.name }),
-            gt("Its projects stay in the sidebar, outside any folder."),
+            gt`Delete the folder ${{ name: folder.name }}?`,
+            gt`Its projects stay in the sidebar, outside any folder.`,
           ].join("\n"),
           { variant: "destructive" },
         ),
@@ -166,7 +166,7 @@ export const SidebarFolderHeader = memo(function SidebarFolderHeader(props: {
           data-sidebar-action-for={rowId}
           size="icon-xs"
           variant="ghost-muted"
-          aria-label={gt("Folder options for {name}", { name: folder.name })}
+          aria-label={gt`Folder options for ${{ name: folder.name }}`}
           onClick={(event) => {
             const bounds = event.currentTarget.getBoundingClientRect();
             openMenu({ x: bounds.left, y: bounds.bottom }, contextMenuSourceOf(event));
