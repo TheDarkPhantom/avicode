@@ -43,6 +43,7 @@ Upstream: t3code 0.1.13
 ### Avi Code
 
 - Always allow this session sticks for Claude tools in plan mode and after a thread sits idle (#354)
+- Numbered lists right under a bold label in agent replies show as lists again (#356)
 
 ## 0.1.13-avicode.6 (2026-11-30)
 

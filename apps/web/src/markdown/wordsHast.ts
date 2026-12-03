@@ -21,6 +21,7 @@ import {
   sanitizeChatHast,
 } from "@t3tools/shared/markdownHast";
 
+import { separateOrderedLists } from "./avicodeOrderedListBreaks";
 import { rehypeChipPunctuation } from "../components/chat/markdownChipPunctuation";
 import { rehypeHeadingIds } from "../components/chat/markdownFragments";
 import { rehypeTextDirection } from "../components/chat/markdownTextDirection";
@@ -1315,6 +1316,10 @@ export function wordsHast(text: string, options: WordsHastOptions): Root {
   normalizeLocalFileLinks(tree as never);
   const hast = sanitizeChatHast(tree);
   if (walk.math.size > 0) restoreMath(hast, walk.math);
+  // Avi Code addition: an agent's numbered list right under a line of text opens a list.
+  if (!extensions.userMessage && !extensions.changeRequest && !extensions.inert) {
+    separateOrderedLists(hast);
+  }
   if (insights) restorePositions(hast, insights.toOriginal);
   if (extensions.footnotes) applyFootnoteMode(hast, extensions.footnotes);
   if (extensions.inert) makeInert(hast);
