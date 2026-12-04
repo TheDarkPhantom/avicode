@@ -217,7 +217,9 @@
           "values": [
             "import { ComposerChipRow } from \"~/avicode/ComposerChipRow\";",
             "const pickComposerChip = useStableCallback((text: string) => {",
-            "onPick={pickComposerChip}"
+            "const insertComposerChip = useStableCallback((text: string) => {",
+            "onSend={pickComposerChip}",
+            "onInsert={insertComposerChip}"
           ]
         },
         {
