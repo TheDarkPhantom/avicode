@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  appendChipText,
   chipDotClass,
   nextChipId,
   sameChips,
@@ -10,7 +11,6 @@ import {
 
 const sendable: ComposerChipVisibilityInput = {
   chipCount: 2,
-  prompt: "",
   hasPendingApproval: false,
   pendingUserInputCount: 0,
   projectSelectionRequired: false,
@@ -18,13 +18,8 @@ const sendable: ComposerChipVisibilityInput = {
 };
 
 describe("shouldShowComposerChips", () => {
-  it("shows on an empty composer that can send", () => {
+  it("shows on a composer that can send", () => {
     expect(shouldShowComposerChips(sendable)).toBe(true);
-    expect(shouldShowComposerChips({ ...sendable, prompt: "  \n" })).toBe(true);
-  });
-
-  it("hides once the user types", () => {
-    expect(shouldShowComposerChips({ ...sendable, prompt: "fix the build" })).toBe(false);
   });
 
   it("hides with no chips", () => {
@@ -39,6 +34,19 @@ describe("shouldShowComposerChips", () => {
   it("hides without a project or a provider", () => {
     expect(shouldShowComposerChips({ ...sendable, projectSelectionRequired: true })).toBe(false);
     expect(shouldShowComposerChips({ ...sendable, noProviderAvailable: true })).toBe(false);
+  });
+});
+
+describe("appendChipText", () => {
+  it("uses the chip text alone on a blank draft", () => {
+    expect(appendChipText("", "ship it")).toBe("ship it");
+    expect(appendChipText("  \n", "ship it")).toBe("ship it");
+  });
+
+  it("adds a space only when the draft does not end in one", () => {
+    expect(appendChipText("fix the build", "ship it")).toBe("fix the build ship it");
+    expect(appendChipText("fix the build ", "ship it")).toBe("fix the build ship it");
+    expect(appendChipText("fix the build\n", "ship it")).toBe("fix the build\nship it");
   });
 });
 

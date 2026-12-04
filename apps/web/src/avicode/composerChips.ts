@@ -38,23 +38,27 @@ export function chipDotClass(token: string): string {
 
 export interface ComposerChipVisibilityInput {
   readonly chipCount: number;
-  readonly prompt: string;
   readonly hasPendingApproval: boolean;
   readonly pendingUserInputCount: number;
   readonly projectSelectionRequired: boolean;
   readonly noProviderAvailable: boolean;
 }
 
-/** Chips show only on an empty composer that could send, so they never sit over typing. */
+/** Chips show whenever the composer could send; on a draft they append instead of sending. */
 export function shouldShowComposerChips(input: ComposerChipVisibilityInput): boolean {
   return (
     input.chipCount > 0 &&
-    input.prompt.trim().length === 0 &&
     !input.hasPendingApproval &&
     input.pendingUserInputCount === 0 &&
     !input.projectSelectionRequired &&
     !input.noProviderAvailable
   );
+}
+
+/** The draft with a chip's text added at the end, one space apart. */
+export function appendChipText(draft: string, text: string): string {
+  if (draft.trim().length === 0) return text;
+  return /\s$/.test(draft) ? `${draft}${text}` : `${draft} ${text}`;
 }
 
 /** A stable id from the label, suffixed when another chip already has it. */
