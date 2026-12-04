@@ -95,7 +95,7 @@ export function QuickSendChipsRow() {
     <SettingsRow
       {...setting("avicode-quick-send-chips")}
       devicePreference
-      description={gt`Chips sit under the message box while it is empty. Clicking one sends its message right away.`}
+      description={gt`Chips sit under the message box. Click one to send its message right away, or right-click to add it to your message. With text already typed, clicking adds it too.`}
       resetAction={
         sameChips(chips, DEFAULT_CHIPS) ? null : (
           <SettingResetButton

@@ -1,4 +1,5 @@
 import { ComposerChipRow } from "~/avicode/ComposerChipRow";
+import { appendChipText } from "~/avicode/composerChips";
 import { ComposerUsageMeters, type ComposerUsageMetersProps } from "~/avicode/ComposerUsageMeters";
 import { copySnapshot } from "./copySnapshot";
 import { VoiceInputSetup } from "./VoiceInputSetup";
@@ -2586,6 +2587,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     setPrompt(text);
     submitComposer();
   });
+  const insertComposerChip = useStableCallback((text: string) => {
+    const current = promptRef.current;
+    const next = appendChipText(current, text);
+    applyPromptReplacement(0, current.length, next, { expectedText: current });
+  });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the committed submission handler to the asynchronous dictation completion
   useLayoutEffect(() => {
     submitComposerRef.current = (mode, intent, options) =>
@@ -4382,13 +4388,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
 
             {/* Avi Code addition */}
             <ComposerChipRow
-              prompt={prompt}
+              promptEmpty={prompt.trim().length === 0}
               hasPendingApproval={isComposerApprovalState}
               pendingUserInputCount={pendingUserInputs.length}
               projectSelectionRequired={projectSelectionRequired}
               noProviderAvailable={noProviderAvailable}
               disabled={isSendDisabled}
-              onPick={pickComposerChip}
+              onSend={pickComposerChip}
+              onInsert={insertComposerChip}
             />
 
             {isComposerCollapsedMobile && speechInput.state.phase === "idle" ? null : (
