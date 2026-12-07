@@ -83,6 +83,10 @@
         {
           "file": "apps/web/vite.config.ts",
           "values": ["aviCodeRebrandPlugin("]
+        },
+        {
+          "file": "apps/desktop/resources/dmg/dmg-background-latest.svg",
+          "values": ["Drag Avi Code 2 into Applications."]
         }
       ]
     },

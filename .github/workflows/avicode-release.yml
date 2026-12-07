@@ -1,8 +1,9 @@
 name: Avi Code release
 
-# Builds the Avi Code 2 Windows installer by hand. Installers are sent to people directly, so the
-# build carries no update feed and the app's updater stays off. Publishing creates a GitHub
-# pre-release that is never marked Latest, so old Avi Code installs never pick it up.
+# Builds the Avi Code 2 Windows installer and macOS DMG by hand. Installers are sent to people
+# directly, so the builds carry no update feed and the app's updater stays off. Publishing creates a
+# GitHub pre-release that is never marked Latest, so old Avi Code installs never pick it up. The DMG
+# is not signed with an Apple Developer ID, so macOS blocks its first open.
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +12,7 @@ on:
         required: true
         type: string
       publish:
-        description: "Also attach the installer to a GitHub pre-release"
+        description: "Also attach the installers to a GitHub pre-release"
         type: boolean
         default: false
 
@@ -72,15 +73,76 @@ jobs:
             avicode-release/*.blockmap
           if-no-files-found: error
 
-      - name: Publish pre-release
-        if: inputs.publish
-        shell: bash
+  mac:
+    name: macOS arm64 DMG
+    if: github.repository == 'TheDarkPhantom/avicode'
+    # The build needs macOS for sips, iconutil and the Swift Apple Speech helper.
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      T3CODE_DESKTOP_VERSION: ${{ inputs.version }}
+      T3CODE_DESKTOP_UPDATE_REPOSITORY: none/none
+      T3CODE_DESKTOP_OUTPUT_DIR: ${{ github.workspace }}/avicode-release
+    steps:
+      - name: Check version
+        run: |
+          [[ "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+-avicode\.[0-9]+$ ]] || {
+            echo "Version must look like 0.1.12-avicode.1" >&2; exit 1; }
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Add the Rust macOS target
+        run: rustup target add aarch64-apple-darwin
+
+      - name: Install
+        run: vp install
+
+      - name: Ensure Electron runtime is installed
+        run: vp run --filter "@t3tools/desktop" ensure:electron
+
+      - name: Build DMG
+        run: vp run dist:desktop:dmg:arm64
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AviCode2-${{ inputs.version }}-mac-arm64
+          path: avicode-release/*.dmg
+          if-no-files-found: error
+
+  publish:
+    name: Publish pre-release
+    needs: [windows, mac]
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download installers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: AviCode2-${{ inputs.version }}-*
+          path: avicode-release
+          merge-multiple: true
+
+      - name: Create pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           tag="avicode2-v${{ inputs.version }}"
-          gh release create "$tag" avicode-release/*.exe \
+          gh release create "$tag" avicode-release/*.exe avicode-release/*.dmg \
             --target "$GITHUB_SHA" \
             --title "Avi Code 2 ${{ inputs.version }}" \
             --notes "Avi Code 2 ${{ inputs.version }}. What changed is in the app under Settings, About, Changelog." \
