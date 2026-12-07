@@ -77,7 +77,7 @@ jobs:
     name: macOS arm64 DMG
     if: github.repository == 'TheDarkPhantom/avicode'
     # The build needs macOS for sips and iconutil, and Xcode 26 for the Apple Speech helper.
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 90
     env:
       T3CODE_DESKTOP_VERSION: ${{ inputs.version }}
@@ -103,6 +103,14 @@ jobs:
           node-version-file: package.json
           cache: false
           run-install: false
+
+      # macos-15 defaults to an older Xcode; macos-26 runners are often unavailable.
+      - name: Select Xcode 26
+        run: |
+          xcode="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)"
+          [[ -n "$xcode" ]] || { echo "No Xcode 26 on this runner." >&2; ls -d /Applications/Xcode*.app; exit 1; }
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
 
       - name: Add the Rust macOS target
         run: rustup target add aarch64-apple-darwin
