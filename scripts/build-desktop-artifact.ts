@@ -1065,9 +1065,9 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
   ];
 }
 
-// Avi Code addition: builds on a Windows host also ship ~40 server compile-cache files, which
-// upstream's Linux cross-builds cannot generate.
-export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 128;
+// Avi Code addition: builds on a Windows host also ship a server compile-cache file per server
+// chunk, which upstream's Linux cross-builds cannot generate. The payload was 141 files at 0.1.14.
+export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 192;
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
