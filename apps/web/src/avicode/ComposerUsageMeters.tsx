@@ -17,6 +17,7 @@ import {
 import { Button } from "../components/ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../components/ui/popover";
 import { useNowMinute } from "../hooks/useNowMinute";
+import { useFormattingLocale } from "../i18n/I18nProvider";
 import { formatContextWindowTokens } from "../lib/contextWindow";
 import { cn } from "../lib/utils";
 import { useEnvironmentQuery } from "../state/query";
@@ -168,7 +169,8 @@ function ContextWindowMeter(props: {
     maxTokens !== null && usage.usedPercentage !== null
       ? Math.round(Math.max(0, Math.min(100, usage.usedPercentage)))
       : null;
-  const usedTokens = formatContextWindowTokens(usage.usedTokens);
+  const formattingLocale = useFormattingLocale();
+  const usedTokens = formatContextWindowTokens(usage.usedTokens, formattingLocale);
   const tone = used === null ? null : contextUsedTone(used);
   const threshold = usage.autoCompactThreshold ?? null;
   return (
@@ -193,7 +195,7 @@ function ContextWindowMeter(props: {
           <span className="font-medium text-muted-foreground">{gt`Context window`}</span>
           <span className="tabular-nums text-muted-foreground">
             {maxTokens !== null && used !== null
-              ? `${used}% · ${usedTokens} / ${formatContextWindowTokens(maxTokens)}`
+              ? `${used}% · ${usedTokens} / ${formatContextWindowTokens(maxTokens, formattingLocale)}`
               : usedTokens}
           </span>
         </div>
