@@ -76,8 +76,8 @@ jobs:
   mac:
     name: macOS arm64 DMG
     if: github.repository == 'TheDarkPhantom/avicode'
-    # The build needs macOS for sips, iconutil and the Swift Apple Speech helper.
-    runs-on: macos-15
+    # The build needs macOS for sips and iconutil, and Xcode 26 for the Apple Speech helper.
+    runs-on: macos-26
     timeout-minutes: 90
     env:
       T3CODE_DESKTOP_VERSION: ${{ inputs.version }}
