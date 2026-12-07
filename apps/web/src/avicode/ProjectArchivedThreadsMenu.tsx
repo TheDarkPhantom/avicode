@@ -1,6 +1,7 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { presentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
 import { sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
 import type { OlderSettledScope } from "@t3tools/client-runtime/state/threads";
 import type { EnvironmentId } from "@t3tools/contracts";
@@ -10,7 +11,6 @@ import { useGT } from "gt-react";
 import { useState } from "react";
 
 import { RelativeTime } from "../components/RelativeTime";
-import { filterSidebarV2VisibleThreads } from "../components/Sidebar.logic";
 import { Button } from "../components/ui/button";
 import {
   Menu,
@@ -104,11 +104,9 @@ function ProjectArchivedThreadsMenuContent(props: {
   const [archivedShown, setArchivedShown] = useState(PAGE_SIZE);
   const environmentIds = memberEnvironmentIds(props.members);
 
-  const shells = filterSidebarV2VisibleThreads(
-    useThreadShellsForProjectRefs(props.refs),
-    null,
-    useDelegatedUnderParent(),
-  );
+  const shells = filterVisibleThreadListThreads(useThreadShellsForProjectRefs(props.refs), {
+    delegatedUnderParent: useDelegatedUnderParent(),
+  });
   const scopes: OlderSettledScope[] = environmentIds.map((environmentId) => ({
     environmentId,
     projectIds: props.members.flatMap((member) =>
