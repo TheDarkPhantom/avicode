@@ -148,12 +148,11 @@ describe("playNotificationSound with a picked preset", () => {
       "fetch",
       vi.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(0) })),
     );
-    vi.doMock("../hooks/useSettings", () => ({
-      getClientSettings: () => ({
-        ...DEFAULT_CLIENT_SETTINGS,
-        aviCodeNotificationSoundInput: "glass",
-      }),
-    }));
+    const { __setClientSettingsForTests } = await import("../hooks/useSettings");
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      aviCodeNotificationSoundInput: "glass",
+    });
     try {
       const { playNotificationSound, unlockNotificationAudio } =
         await import("../threadNotifications");
@@ -166,7 +165,7 @@ describe("playNotificationSound with a picked preset", () => {
       await playNotificationSound("completion", () => true);
       expect(started.buffers).toBe(1);
     } finally {
-      vi.doUnmock("../hooks/useSettings");
+      __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
       vi.unstubAllGlobals();
     }
   });

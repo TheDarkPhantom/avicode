@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Vite's build plugin runs before an Effect runtime exists.
+// oxlint-disable effecttsgo/node-builtin-import -- Vite's build plugin runs before an Effect runtime exists.
 /**
  * Upstream's copy says "T3 Code" in English source strings, and GT keys every translation by a hash
  * of that English. These plugins rewrite the name in app and package sources at build time and

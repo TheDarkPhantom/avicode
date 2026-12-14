@@ -66,16 +66,6 @@ export const AVICODE_CLIENT_SETTINGS_FIELDS = {
   ),
 };
 
-export const AVICODE_CLIENT_SETTINGS_PATCH_FIELDS = {
-  aviCodeWindowTitleShowNames: Schema.optionalKey(Schema.Boolean),
-  aviCodeNewThreadsStartInPlanMode: Schema.optionalKey(Schema.Boolean),
-  aviCodeChips: Schema.optionalKey(AviCodeChips),
-  aviCodeNotificationSoundInput: Schema.optionalKey(AviCodeNotificationSound),
-  aviCodeNotificationSoundCompletion: Schema.optionalKey(AviCodeNotificationSound),
-  aviCodeSidebarShowAttentionUnderCollapsedFolders: Schema.optionalKey(Schema.Boolean),
-  aviCodeShowThreadDetails: Schema.optionalKey(Schema.Boolean),
-};
-
 const MIN_AVICODE_ARCHIVE_SETTLED_AFTER_DAYS = 1;
 const MAX_AVICODE_ARCHIVE_SETTLED_AFTER_DAYS = 365;
 export const DEFAULT_AVICODE_ARCHIVE_SETTLED_AFTER_DAYS = 14;

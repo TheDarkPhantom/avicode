@@ -1,4 +1,3 @@
-// @effect-diagnostics nodeBuiltinImport:off
 import * as NodeWorkerThreads from "node:worker_threads";
 
 import { KeybindingRule } from "@t3tools/contracts";

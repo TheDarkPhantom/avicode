@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- Runs before the CLI's Effect runtime loads.
+// oxlint-disable effecttsgo/node-builtin-import -- Runs before the CLI's Effect runtime loads.
 import { AVICODE_IDENTITY } from "@t3tools/shared/avicodeIdentity";
 import * as NodeFS from "node:fs";
 import * as NodeModule from "node:module";
