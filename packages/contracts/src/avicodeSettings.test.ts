@@ -7,10 +7,10 @@ import {
   AVICODE_CHIP_MAX_TEXT_CHARS,
   DEFAULT_AVICODE_CHIPS,
 } from "./avicodeSettings.ts";
-import { ClientSettingsPatch, ClientSettingsSchema } from "./settings.ts";
+import { ClientSettingsSchema } from "./settings.ts";
 
 const decodeClientSettings = Schema.decodeUnknownSync(ClientSettingsSchema);
-const decodeClientSettingsPatch = Schema.decodeUnknownSync(ClientSettingsPatch);
+const decodeChips = (aviCodeChips: unknown) => decodeClientSettings({ aviCodeChips }).aviCodeChips;
 
 const chip = (overrides: Partial<Record<"id" | "label" | "color" | "text", string>> = {}) => ({
   id: "ship",
@@ -34,35 +34,27 @@ describe("aviCodeChips", () => {
   });
 
   it("accepts an unknown colour token", () => {
-    expect(decodeClientSettingsPatch({ aviCodeChips: [chip({ color: "mauve" })] })).toEqual({
-      aviCodeChips: [chip({ color: "mauve" })],
-    });
+    expect(decodeChips([chip({ color: "mauve" })])).toEqual([chip({ color: "mauve" })]);
   });
 
   it("caps the chip count", () => {
     const chips = Array.from({ length: AVICODE_CHIP_MAX }, (_, index) =>
       chip({ id: `chip-${index}` }),
     );
-    expect(decodeClientSettingsPatch({ aviCodeChips: chips }).aviCodeChips).toHaveLength(
-      AVICODE_CHIP_MAX,
-    );
-    expect(() =>
-      decodeClientSettingsPatch({ aviCodeChips: [...chips, chip({ id: "one-more" })] }),
-    ).toThrow();
+    expect(decodeChips(chips)).toHaveLength(AVICODE_CHIP_MAX);
+    expect(() => decodeChips([...chips, chip({ id: "one-more" })])).toThrow();
   });
 
   it("caps label and message length", () => {
     const longLabel = "x".repeat(AVICODE_CHIP_MAX_LABEL_CHARS + 1);
     const longText = "x".repeat(AVICODE_CHIP_MAX_TEXT_CHARS + 1);
     expect(AVICODE_CHIP_MAX_TEXT_CHARS).toBe(2000);
-    expect(() =>
-      decodeClientSettingsPatch({ aviCodeChips: [chip({ label: longLabel })] }),
-    ).toThrow();
-    expect(() => decodeClientSettingsPatch({ aviCodeChips: [chip({ text: longText })] })).toThrow();
+    expect(() => decodeChips([chip({ label: longLabel })])).toThrow();
+    expect(() => decodeChips([chip({ text: longText })])).toThrow();
   });
 
   it("rejects a blank label or message", () => {
-    expect(() => decodeClientSettingsPatch({ aviCodeChips: [chip({ label: "  " })] })).toThrow();
-    expect(() => decodeClientSettingsPatch({ aviCodeChips: [chip({ text: "" })] })).toThrow();
+    expect(() => decodeChips([chip({ label: "  " })])).toThrow();
+    expect(() => decodeChips([chip({ text: "" })])).toThrow();
   });
 });

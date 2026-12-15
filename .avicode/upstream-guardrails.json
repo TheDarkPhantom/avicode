@@ -173,10 +173,7 @@
       "requiredText": [
         {
           "file": "packages/contracts/src/settings.ts",
-          "values": [
-            "...AVICODE_CLIENT_SETTINGS_FIELDS,",
-            "...AVICODE_CLIENT_SETTINGS_PATCH_FIELDS,"
-          ]
+          "values": ["...AVICODE_CLIENT_SETTINGS_FIELDS,"]
         },
         {
           "file": "apps/web/src/appInit.tsx",
@@ -409,7 +406,7 @@
           "values": ["\"thread.archive\": msg(\"Thread: Archive\"),"]
         },
         {
-          "file": "apps/web/src/components/CommandPaletteThreadActions.tsx",
+          "file": "apps/web/src/components/threadActionMenu.logic.ts",
           "values": ["archive: \"thread.archive\","]
         }
       ]
