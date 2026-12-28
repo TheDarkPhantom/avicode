@@ -35,9 +35,11 @@ it.effect("a policy with telemetry off stops relay tracing to T3 Connect", () =>
 );
 
 it("reports the server's relay tracing policy to clients", () => {
-  assert.isTrue(allowedFor({}, undefined));
-  assert.isFalse(allowedFor({ T3CODE_TELEMETRY_ENABLED: "false" }, undefined));
-  assert.isFalse(allowedFor({ CI: "true" }, undefined));
+  // Avi Code addition: telemetry is off until someone opts in.
+  assert.isFalse(allowedFor({}, undefined));
+  assert.isTrue(allowedFor({}, undefined, "minimal"));
+  assert.isFalse(allowedFor({ T3CODE_TELEMETRY_ENABLED: "false" }, undefined, "minimal"));
+  assert.isFalse(allowedFor({ CI: "true" }, undefined, "minimal"));
   assert.isTrue(allowedFor({ CI: "true", T3CODE_TELEMETRY_ENABLED: "true" }, undefined));
   assert.isFalse(allowedFor({}, undefined, "off"));
   assert.isFalse(allowedFor({ T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" }, undefined, "full"));
