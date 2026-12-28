@@ -327,8 +327,8 @@ export interface FileRoutesByFullPath {
   '/guest': typeof GuestRoute
   '/pair': typeof PairRoute
   '/welcome': typeof WelcomeRoute
-  '/changelog': typeof ChatChangelogRoute
   '/wrapped': typeof WrappedRoute
+  '/changelog': typeof ChatChangelogRoute
   '/issues': typeof ChatIssuesRoute
   '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
@@ -377,8 +377,8 @@ export interface FileRoutesByTo {
   '/guest': typeof GuestRoute
   '/pair': typeof PairRoute
   '/welcome': typeof WelcomeRoute
-  '/changelog': typeof ChatChangelogRoute
   '/wrapped': typeof WrappedRoute
+  '/changelog': typeof ChatChangelogRoute
   '/issues': typeof ChatIssuesRoute
   '/new': typeof ChatNewRoute
   '/pull-requests': typeof ChatPullRequestsRoute
@@ -430,8 +430,8 @@ export interface FileRoutesById {
   '/guest': typeof GuestRoute
   '/pair': typeof PairRoute
   '/welcome': typeof WelcomeRoute
-  '/_chat/changelog': typeof ChatChangelogRoute
   '/wrapped': typeof WrappedRoute
+  '/_chat/changelog': typeof ChatChangelogRoute
   '/_chat/issues': typeof ChatIssuesRoute
   '/_chat/new': typeof ChatNewRoute
   '/_chat/pull-requests': typeof ChatPullRequestsRoute
@@ -484,8 +484,8 @@ export interface FileRouteTypes {
     | '/guest'
     | '/pair'
     | '/welcome'
-    | '/changelog'
     | '/wrapped'
+    | '/changelog'
     | '/issues'
     | '/new'
     | '/pull-requests'
@@ -534,8 +534,8 @@ export interface FileRouteTypes {
     | '/guest'
     | '/pair'
     | '/welcome'
-    | '/changelog'
     | '/wrapped'
+    | '/changelog'
     | '/issues'
     | '/new'
     | '/pull-requests'
@@ -586,8 +586,8 @@ export interface FileRouteTypes {
     | '/guest'
     | '/pair'
     | '/welcome'
-    | '/_chat/changelog'
     | '/wrapped'
+    | '/_chat/changelog'
     | '/_chat/issues'
     | '/_chat/new'
     | '/_chat/pull-requests'
