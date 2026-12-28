@@ -1,10 +1,11 @@
+import { useAtomValue } from "@effect/atom-react";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { presentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
 import { sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
 import type { OlderSettledScope } from "@t3tools/client-runtime/state/threads";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useNavigate } from "@tanstack/react-router";
 import { ArchiveIcon, ArchiveRestoreIcon, CircleCheckIcon } from "lucide-react";
 import { useGT } from "gt-react";
@@ -30,8 +31,9 @@ import {
   useArchivedThreadSnapshots,
 } from "../lib/archivedThreadsState";
 import type { SidebarProjectSnapshot } from "../sidebarProjectGrouping";
-import { useDelegatedUnderParent, useThreadShellsForProjectRefs } from "../state/entities";
+import { useDelegatedUnderParent } from "../state/entities";
 import { useOlderSettledShelf, useOlderSettledShelfGrowth } from "../state/olderSettledShelf";
+import { environmentThreadShells } from "../state/threads";
 import { buildThreadRouteParams } from "../threadRoutes";
 import { useUnarchiveAndOpenThread } from "./useUnarchiveAndOpenThread";
 
@@ -104,7 +106,10 @@ function ProjectArchivedThreadsMenuContent(props: {
   const [archivedShown, setArchivedShown] = useState(PAGE_SIZE);
   const environmentIds = memberEnvironmentIds(props.members);
 
-  const shells = filterVisibleThreadListThreads(useThreadShellsForProjectRefs(props.refs), {
+  const projectShells = useAtomValue(
+    environmentThreadShells.threadShellsForProjectRefsAtom(props.refs),
+  );
+  const shells = filterVisibleThreadListThreads(projectShells, {
     delegatedUnderParent: useDelegatedUnderParent(),
   });
   const scopes: OlderSettledScope[] = environmentIds.map((environmentId) => ({

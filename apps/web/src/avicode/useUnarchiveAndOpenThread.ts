@@ -1,5 +1,5 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
@@ -7,10 +7,9 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import { useNavigate } from "@tanstack/react-router";
-import { msg } from "gt-react";
+import { msg, useMessages } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
-import { m } from "../i18n/messages";
 import { refreshArchivedThreadsForEnvironment } from "../lib/archivedThreadsState";
 import { threadEnvironment } from "../state/threads";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
@@ -21,6 +20,7 @@ import { buildThreadRouteParams } from "../threadRoutes";
  * useThreadActions().unarchiveThread does the unarchive too, but carries its many hooks along.
  */
 export function useUnarchiveAndOpenThread() {
+  const m = useMessages();
   const navigate = useNavigate();
   const unarchive = useOrchestrationCommand(threadEnvironment.unarchive, { reportFailure: false });
   return async (ref: ScopedThreadRef): Promise<boolean> => {

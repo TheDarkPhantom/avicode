@@ -4,19 +4,16 @@ import {
   settlePromise,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  type ResolvedKeybindingsConfig,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
+import { msg, useMessages } from "gt-react";
 import { useRef } from "react";
 
 import type { ChatShortcutCommands } from "../components/chat/useChatShortcuts";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { useClientSettings } from "../hooks/useSettings";
 import { useThreadActions } from "../hooks/useThreadActions";
-import { m } from "../i18n/messages";
 import type { ShortcutMatchContext } from "../keybindings";
 import { readLocalApi } from "../localApi";
 import { readThreadShell } from "../state/entities";
@@ -39,6 +36,7 @@ export function useThreadArchiveShortcuts(input: {
   /** Settles the open thread, or un-settles it when it is settled. */
   readonly toggleSettled: ChatShortcutHandler;
 }): ChatShortcutCommands {
+  const m = useMessages();
   const { archiveThread } = useThreadActions();
   const confirmThreadArchive = useClientSettings((settings) => settings.confirmThreadArchive);
   const archiving = useRef(false);

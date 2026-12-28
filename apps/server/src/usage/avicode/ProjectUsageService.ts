@@ -14,7 +14,7 @@ import {
   type ProjectUsageSummary,
   type ThreadUsageInput,
   type ThreadUsageSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/avicodeProjectUsage";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -33,7 +33,7 @@ import { resolveModelAliases } from "../usageAggregation.ts";
 import {
   createOverrideRateTable,
   parseRateTable,
-  priceUsage,
+  priceUsageWithCacheSavings,
   type RateTable,
 } from "../usagePricing.ts";
 
@@ -136,7 +136,7 @@ function priceGroup(
 ): number | null {
   if (model === null || row.turns === 0) return null;
   const perTurn = (tokens: number) => tokens / row.turns;
-  const priced = priceUsage(
+  const priced = priceUsageWithCacheSavings(
     rates,
     {
       model,

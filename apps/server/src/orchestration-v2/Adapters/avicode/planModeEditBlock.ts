@@ -4,7 +4,7 @@
  * Upstream asks before each Plan-mode write, so accepting lets the model implement the plan
  * inside the plan turn. Commands still go to the approval prompt so planning can run tests.
  */
-import type { ProviderInteractionMode } from "@t3tools/contracts";
+import type { ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 
 const PLAN_MODE_DENIED_TOOLS: ReadonlySet<string> = new Set(["Edit", "Write", "NotebookEdit"]);
 

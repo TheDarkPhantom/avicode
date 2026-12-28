@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { T, useGT } from "gt-react";
 import { Bookmark as BookmarkIcon, Globe2, MoreHorizontal, Plus } from "lucide-react";
 import { useState } from "react";

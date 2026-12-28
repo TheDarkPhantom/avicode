@@ -46,7 +46,11 @@ describe("numbered lists under a line of text", () => {
   it("leaves code, user messages and PR bodies as written", () => {
     expect(elements(hast("```\nx\n5. y\n```"), "ol")).toEqual([]);
     expect(elements(hast("x\n5. y", { extensions: { userMessage: true } }), "ol")).toEqual([]);
-    const changeRequest = { repositoryUrl: "https://github.com/a/b", autolinks: null };
+    const changeRequest = {
+      provider: "github",
+      url: "https://github.com/a/b/pull/1",
+      autolinks: null,
+    };
     expect(elements(hast("x\n5. y", { extensions: { changeRequest } }), "ol")).toEqual([]);
   });
 

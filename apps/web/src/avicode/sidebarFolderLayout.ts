@@ -1,5 +1,5 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { msg } from "gt-react";
+import { msg, type Msg } from "gt-react";
 
 import {
   resolveSidebarFolderDot,
@@ -54,9 +54,10 @@ export interface SidebarFolderLayoutInput {
   readonly scoped: boolean;
 }
 
-const ATTENTION_LABELS = new Set<string>([
+const ATTENTION_LABELS = new Set<string | Msg>([
   msg("Pending Approval"),
   msg("Awaiting Input"),
+  msg("Needs you"),
   msg("Failed"),
   msg("Plan Ready"),
 ]);

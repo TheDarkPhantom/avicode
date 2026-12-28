@@ -1,5 +1,6 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { EnvironmentId, ProviderInstanceId, RunId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
@@ -175,6 +176,14 @@ describe("sidebarThreadNeedsAttention", () => {
       sidebarThreadNeedsAttention(
         thread("failed", {
           latestRun: run("failed", "2026-03-09T10:40:00.000Z"),
+          runtime: {
+            status: "failed",
+            activeRunId: null,
+            providerInstanceId: ProviderInstanceId.make("codex"),
+            providerName: "Codex",
+            lastError: "Provider turn failed.",
+            updatedAt: "2026-03-09T10:40:00.000Z",
+          },
         }),
       ),
     ).toBe(true);
