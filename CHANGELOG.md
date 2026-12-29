@@ -36,6 +36,16 @@ projector or an adapter is. Name the surface only when it narrows who is affecte
 Add every user-visible change to Unreleased as it lands. The release bump renames the heading.
 -->
 
+## 0.1.18-avicode.11 (2026-12-29)
+
+Upstream: t3code 0.1.18
+
+### Avi Code
+
+- Avi Code 2 now builds on upstream T3 Code 0.1.18 and its fixes (#365)
+- See your year in Avi Code 2 on the new Wrapped page (#365)
+- Codex older than 0.159.0 shows as broken, so update Codex to keep using it (#365)
+
 ## 0.1.14-avicode.10 (2026-12-08)
 
 Upstream: t3code 0.1.14
