@@ -1102,9 +1102,8 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
   ];
 }
 
-// Avi Code addition: builds on a Windows host also ship a server compile-cache file per server
-// chunk, which upstream's Linux cross-builds cannot generate. The payload was 141 files at 0.1.14.
-export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 192;
+// Loose files slow NSIS installs. Web assets over LARGE_ASSET_BYTES count toward this too.
+export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 90;
 export const WINDOWS_SERVER_RESOURCE_SOURCE_DIR = "apps/desktop/prod-resources/windows-server";
 export const WINDOWS_SERVER_EXTRA_RESOURCES = [
   {
@@ -3908,7 +3907,13 @@ export const validateWindowsPackagedPayload = Effect.fn(
     }
   }
 
-  const fileCount = yield* countPayloadFiles(packagedAppDir);
+  // Avi Code addition: builds on a Windows host ship one compile-cache file per server chunk, which
+  // upstream's Linux cross-builds cannot generate, so only the other files count.
+  const compileCacheDir = path.join(resourcesDir, "server-compile-cache");
+  const compileCacheFiles = (yield* fs.exists(compileCacheDir))
+    ? yield* countPayloadFiles(compileCacheDir)
+    : 0;
+  const fileCount = (yield* countPayloadFiles(packagedAppDir)) - compileCacheFiles;
   if (fileCount > fileLimit) {
     return yield* new WindowsPackagedPayloadValidationError({
       reason: "file-limit-exceeded",
