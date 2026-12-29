@@ -1,12 +1,8 @@
-import { msg } from "gt-react";
-import { m } from "~/i18n/messages";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ModelSelection,
-  type ProviderInteractionMode,
-  type RuntimeMode,
-} from "@t3tools/contracts";
+import { msg, useMessages } from "gt-react";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   isAtomCommandInterrupted,
@@ -97,6 +93,7 @@ export function usePlanFollowUpSend(input: PlanFollowUpSendInput) {
     anchorNewTurn,
     persistThreadSettingsForNextTurn,
   } = input;
+  const m = useMessages();
   const startThreadTurn = useOrchestrationCommand(threadEnvironment.startTurn, {
     reportFailure: false,
   });
@@ -264,6 +261,7 @@ export function useImplementPlanInNewThread(input: ImplementPlanInNewThreadInput
   const navigate = useNavigate();
   const createThread = useOrchestrationCommand(threadEnvironment.create, { reportFailure: false });
   const deleteThread = useOrchestrationCommand(threadEnvironment.delete, { reportFailure: false });
+  const m = useMessages();
   const startThreadTurn = useOrchestrationCommand(threadEnvironment.startTurn, {
     reportFailure: false,
   });
@@ -298,7 +296,7 @@ export function useImplementPlanInNewThread(input: ImplementPlanInNewThreadInput
       effort: sendCtx.selectedPromptEffort,
       text: buildPlanImplementationPrompt(planMarkdown),
     });
-    const nextThreadTitle = truncate(buildPlanImplementationThreadTitle(planMarkdown));
+    const nextThreadTitle = truncate(buildPlanImplementationThreadTitle(planMarkdown, m));
     const nextThreadModelSelection: ModelSelection = sendCtx.selectedModelSelection;
 
     sendInFlightRef.current = true;
@@ -315,7 +313,6 @@ export function useImplementPlanInNewThread(input: ImplementPlanInNewThreadInput
         interactionMode: "default",
         branch: activeThreadBranch,
         worktreePath: activeThread.worktreePath,
-        createdAt,
       },
     });
     let failure: AtomCommandResult<unknown, unknown> | null =

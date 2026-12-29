@@ -1,4 +1,3 @@
-import { m } from "../i18n/messages";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useAtomValue } from "@effect/atom-react";
 import {
@@ -6,15 +5,13 @@ import {
   scopedThreadKey,
   scopeThreadRef,
 } from "@t3tools/client-runtime/environment";
-import {
-  EnvironmentId,
-  type OrchestrationV2ThreadFamily,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2ThreadFamily } from "@t3tools/contracts/orchestrationV2";
 import { linkOptions, useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import * as Effect from "effect/Effect";
-import { AtomRegistry } from "effect/reactivity";
-import { useGT } from "gt-react";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { useMessages, useGT } from "gt-react";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { useReopenLastArchivedThreadShortcut } from "../avicode/useReopenLastArchivedThreadShortcut";
@@ -46,6 +43,7 @@ import { blockConfirmationShortcut } from "../shortcuts/dispatcher";
 import { serverEnvironment } from "../state/server";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { readProject, readThreadShell } from "../state/entities";
+import { usePagePanelRef } from "../state/pagePanel";
 import { previewEnvironment } from "../state/preview";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { environmentShell } from "../state/shell";
@@ -120,6 +118,7 @@ const familyRow = (families: OwnerFamilies, ref: ScopedThreadRef) =>
   families.get(scopedThreadKey(ref))?.threads.find((row) => row.id === ref.threadId) ?? null;
 
 export function ReopenClosedViewShortcut() {
+  const m = useMessages();
   const gt = useGT();
   const navigate = useNavigate();
   const router = useRouter();
@@ -141,8 +140,9 @@ export function ReopenClosedViewShortcut() {
   const previewOpen = useRightPanelStore(
     (state) => selectActiveRightPanel(state.byThreadKey, threadRef) === "preview",
   );
+  const pagePanelRef = usePagePanelRef();
   const rightPanelOpen = useRightPanelStore(
-    (state) => selectThreadRightPanelState(state.byThreadKey, threadRef).isOpen,
+    (state) => selectThreadRightPanelState(state.byThreadKey, threadRef ?? pagePanelRef).isOpen,
   );
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   // Avi Code addition: with nothing closed left to reopen, un-settle the last settled thread.

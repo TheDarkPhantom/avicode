@@ -1,4 +1,5 @@
-import type { ProjectUsageEntry, ServerProviderUsageWindow } from "@t3tools/contracts";
+import type { ProjectUsageEntry } from "@t3tools/contracts/avicodeProjectUsage";
+import type { ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
 import { remainingPercent } from "@t3tools/shared/usageLimits";
 import { limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 

@@ -1,10 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import {
-  EnvironmentId,
-  type KeybindingCommand,
-  type KeybindingRule,
-  ThreadId,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { KeybindingCommand, KeybindingRule } from "@t3tools/contracts/keybindings";
 import {
   compileResolvedKeybindingsConfig,
   DEFAULT_KEYBINDINGS,

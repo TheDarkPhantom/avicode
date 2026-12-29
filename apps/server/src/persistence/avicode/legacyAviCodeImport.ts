@@ -1,6 +1,6 @@
 import * as NodeWorkerThreads from "node:worker_threads";
 
-import { KeybindingRule } from "@t3tools/contracts";
+import { KeybindingRule } from "@t3tools/contracts/keybindings";
 import { AVICODE_IDENTITY } from "@t3tools/shared/avicodeIdentity";
 import { DATABASE_MIGRATIONS_STARTED_MESSAGE } from "@t3tools/shared/databaseMigrationLog";
 import * as HostProcess from "@t3tools/shared/HostProcess";

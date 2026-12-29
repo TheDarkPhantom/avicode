@@ -1,4 +1,7 @@
-import type { ProjectUsageEntry, ProjectUsageSummary } from "@t3tools/contracts";
+import type {
+  ProjectUsageEntry,
+  ProjectUsageSummary,
+} from "@t3tools/contracts/avicodeProjectUsage";
 
 export interface UsageTotals {
   readonly turns: number;

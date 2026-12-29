@@ -1,4 +1,4 @@
-import { DEFAULT_AVICODE_ARCHIVE_SETTLED_AFTER_DAYS } from "@t3tools/contracts";
+import { DEFAULT_AVICODE_ARCHIVE_SETTLED_AFTER_DAYS } from "@t3tools/contracts/avicodeSettings";
 import { useGT } from "gt-react";
 
 import { SettingResetButton, SettingsRow } from "../components/settings/settingsLayout";

@@ -1,4 +1,5 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
 import { formatTokens, formatUsd } from "@t3tools/shared/usageFormat";
 import { useGT, useLocale, useMessages, part, plural } from "gt-react";
@@ -39,8 +40,13 @@ export interface ComposerUsageMetersProps {
   readonly contextWindow: ContextWindowSnapshot | null;
   readonly onCompact: () => void;
   readonly compactDisabled: boolean;
-  readonly usage: Omit<ThreadDetailsUsageInput, "contextWindow">;
+  readonly usage: ProviderUsageInput;
 }
+
+type ProviderUsageInput = Omit<ThreadDetailsUsageInput, "contextWindow"> & {
+  readonly providers: readonly ServerProvider[];
+  readonly cwd: string | null;
+};
 
 /** Context window, thread cost and provider limits, beside the composer's attach button. */
 export function ComposerUsageMeters(props: ComposerUsageMetersProps) {
@@ -312,7 +318,7 @@ function ThreadUsageBadge(props: {
 function ProviderQuotaMeter({
   environmentId,
   ...usage
-}: Omit<ThreadDetailsUsageInput, "contextWindow"> & { readonly environmentId: EnvironmentId }) {
+}: ProviderUsageInput & { readonly environmentId: EnvironmentId }) {
   const gt = useGT();
   const nowMinute = useNowMinute();
   const now = Date.parse(`${nowMinute}:00Z`);
@@ -357,7 +363,13 @@ function ProviderQuotaMeter({
         />
       }
     >
-      <ThreadDetailsUsage {...usage} environmentId={environmentId} />
+      <ThreadDetailsUsage
+        providerInstanceId={usage.providerInstanceId}
+        model={usage.model}
+        sources={usage.sources}
+        cwd={usage.cwd}
+        environmentId={environmentId}
+      />
     </HoverCard>
   );
 }

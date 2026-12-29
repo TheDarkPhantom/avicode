@@ -135,16 +135,13 @@
     {
       "id": "privacy",
       "why": "Analytics stay off by default and the app does not promote T3 services.",
-      "requiredFiles": [
-        "apps/server/src/telemetry/AnalyticsService.ts",
-        "apps/web/src/routes/__root.tsx"
-      ],
+      "requiredFiles": ["packages/contracts/src/settings.ts", "apps/web/src/routes/__root.tsx"],
       "requiredText": [
         {
-          "file": "apps/server/src/telemetry/AnalyticsService.ts",
+          "file": "packages/contracts/src/settings.ts",
           "values": [
-            "Avi Code addition: analytics stay off unless T3CODE_TELEMETRY_ENABLED opts in.",
-            "const enabledByDefault = false;"
+            "Avi Code addition: telemetry stays off until someone opts in.",
+            "export const DEFAULT_TELEMETRY_TIER: TelemetryTier = \"off\";"
           ]
         },
         {
@@ -154,7 +151,7 @@
         {
           "file": "apps/web/src/routes/__root.tsx",
           "values": [
-            "AVICODE_IDENTITY.showsUpstreamPromotions ? <ConnectOnboardingDialog /> : null"
+            "AVICODE_IDENTITY.showsUpstreamPromotions ? <ConnectOnboardingDialogHost /> : null"
           ]
         }
       ]

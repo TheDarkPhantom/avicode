@@ -1,16 +1,21 @@
 // oxlint-disable effecttsgo/node-builtin-import -- Runs before the CLI's Effect runtime loads.
 import { AVICODE_IDENTITY } from "@t3tools/shared/avicodeIdentity";
 import * as NodeFS from "node:fs";
-import * as NodeModule from "node:module";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
+import { enableRuntimeCompileCache } from "../../../scripts/lib/compile-cache.ts";
 
 export function enableCliCompileCache(): void {
   try {
+    const xdgCacheHome = process.env.XDG_CACHE_HOME;
     const cacheRoot =
-      process.env.XDG_CACHE_HOME ||
-      // oxlint-disable-next-line t3code/no-global-process-runtime -- Runs before the CLI's Effect runtime loads.
-      (process.platform === "linux" ? NodePath.join(NodeOS.homedir(), ".cache") : NodeOS.tmpdir());
+      // The XDG spec ignores relative paths.
+      xdgCacheHome && NodePath.isAbsolute(xdgCacheHome)
+        ? xdgCacheHome
+        : // oxlint-disable-next-line t3code/no-global-process-runtime -- Runs before the CLI's Effect runtime loads.
+          process.platform === "linux"
+          ? NodePath.join(NodeOS.homedir(), ".cache")
+          : NodeOS.tmpdir();
     const directory = NodePath.join(
       cacheRoot,
       AVICODE_IDENTITY.cacheDirectoryName,
@@ -25,6 +30,6 @@ export function enableCliCompileCache(): void {
       }
       return;
     }
-    NodeModule.enableCompileCache(directory);
+    enableRuntimeCompileCache(directory);
   } catch {}
 }

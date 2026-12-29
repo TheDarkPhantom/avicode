@@ -1,4 +1,7 @@
-import type { ProjectUsageEntry, ProjectUsageSummary } from "@t3tools/contracts";
+import type {
+  ProjectUsageEntry,
+  ProjectUsageSummary,
+} from "@t3tools/contracts/avicodeProjectUsage";
 import { describe, expect, it } from "vite-plus/test";
 
 import { repositoryLabel, repositoryUsageRows } from "./repositoryUsage";

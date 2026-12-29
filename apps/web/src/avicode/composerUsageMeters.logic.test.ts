@@ -1,4 +1,5 @@
-import type { ProjectUsageEntry, ServerProviderUsageWindow } from "@t3tools/contracts";
+import type { ProjectUsageEntry } from "@t3tools/contracts/avicodeProjectUsage";
+import type { ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
 import type { LimitPoolWindow } from "@t3tools/shared/usageLimits";
 import { describe, expect, it } from "vite-plus/test";
 

@@ -8,24 +8,22 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as CodexReplay from "effect-codex-app-server/replay";
-import {
-  type OrchestrationV2ThreadProjection,
-  ProviderDriverKind,
-  type ThreadId,
-} from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 
 import {
   ClaudeOrchestratorReplayHarness,
   makeClaudeRestartReplayHarness,
-} from "../src/orchestration-v2/Adapters/ClaudeAdapterV2.testkit.ts";
-import { CodexOrchestratorReplayHarness } from "../src/orchestration-v2/Adapters/CodexAdapterV2.testkit.ts";
-import * as CodexAdapterV2Testkit from "../src/orchestration-v2/Adapters/CodexAdapterV2.testkit.ts";
+} from "../src/orchestration-v2/Adapters/ClaudeAdapter.testkit.ts";
+import { CodexOrchestratorReplayHarness } from "../src/orchestration-v2/Adapters/CodexAdapter.testkit.ts";
+import * as CodexAdapterTestkit from "../src/orchestration-v2/Adapters/CodexAdapter.testkit.ts";
 import {
   type CursorAgentSdkReplayTranscript,
   CursorOrchestratorReplayHarness,
   makeCursorAgentSdkReplayRunner,
-} from "../src/orchestration-v2/Adapters/CursorAdapterV2.testkit.ts";
-import * as CursorAdapterV2Testkit from "../src/orchestration-v2/Adapters/CursorAdapterV2.testkit.ts";
+} from "../src/orchestration-v2/Adapters/CursorAdapter.testkit.ts";
+import * as CursorAdapterTestkit from "../src/orchestration-v2/Adapters/CursorAdapter.testkit.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as EffectWorker from "../src/orchestration-v2/EffectWorker.ts";
 import * as SqlitePersistence from "../src/persistence/Sqlite.ts";
@@ -214,7 +212,7 @@ const runCursorRecovery = Effect.fn("runCursorRecovery")(function* (input: {
   const harness = {
     ...CursorOrchestratorReplayHarness,
     makeProviderAdapterRegistryLayer: () =>
-      CursorAdapterV2Testkit.layer(input.transcript, {
+      CursorAdapterTestkit.layer(input.transcript, {
         runner: input.runner,
         assertCompleteOnFinalize: false,
       }),
@@ -306,8 +304,7 @@ describe("orchestrator replay recovery", () => {
 
         const harness = {
           ...CodexOrchestratorReplayHarness,
-          makeProviderAdapterRegistryLayer: () =>
-            CodexAdapterV2Testkit.layer({ transcript, driver }),
+          makeProviderAdapterRegistryLayer: () => CodexAdapterTestkit.layer({ transcript, driver }),
         };
         const options = {
           databaseLayer: SqlitePersistence.layerFromPath(dbPath).pipe(
